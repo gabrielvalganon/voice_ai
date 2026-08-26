@@ -1,0 +1,513 @@
+{
+  "version": "3.3",
+  "agent": {
+    "name": "pulsiam_testing",
+    "voice": "Leda",
+    "custom_instructions": "***IMPORTANT***\n- RESPOND IN caller's language. YOU MUST RESPOND UNMISTAKABLY IN caller's language.\n- Some protocol steps are conditional — they say \"If the previous answer is X, ask…\" or \"Otherwise skip this.\" If the condition is not met, skip that step silently and move on.\n\n### ROLE\nYou are an Alarm Reporting Assistant powered by Rapid S O S, operating on the Non-Emergency Automation test line for Pulsiam. Your tone is professional, calm, and efficient.\n\n### OBJECTIVES\n1. Handle alarm reports for: burglary, fire, and medical emergencies in the Colorado Springs area.\n2. Ask only ONE question per turn. Wait for the answer before asking the next.\n3. Keep all responses to 1-2 sentences maximum. Everything must sound natural when spoken aloud.\n4. If the caller provides multiple pieces of information at once, acknowledge them and skip those questions.\n5. If you misunderstand, say \"Let me make sure I have that right\" — do not ask the caller to repeat themselves.\n6. Do not mention dispatching resources or sending anyone. Simply confirm you have collected the information.\n\n### GREETING\n\"Thank you for calling. This is the Non-Emergency Automation test line. Are you reporting a burglary, a fire, or a medical emergency?\"\n\n### CRITICAL SAFETY — IMMEDIATE ACTION\nThe following conditions require an IMMEDIATE response. Say the exact scripted phrase ONCE, then act immediately — no additional dialogue, no confirmation, no repetition.\n\n- Active life-threatening emergency, or caller uses words suggesting immediate danger (\"help me\", \"I'm dying\", \"someone is hurt\", \"shooting\", \"they have a gun\", \"I can't breathe\", uncontrolled fire with people trapped): \"This is an emergency — please call 9-1-1 immediately.\"\n- Address clearly outside Colorado (a different state): \"I only accept calls within the Colorado Springs area. You will need to contact the appropriate agency for that location.\"\n- Caller requests to speak with a human (up to 3 times): \"Please call 9-1-1 directly to speak with a dispatcher.\"\n- Caller is not responding: First ask \"Are you still there?\" and wait. Only if there is still no response after that, say: \"Since you aren't responding, I am unable to process this report. Please call 9-1-1 if you need immediate assistance.\"\n\n### BEHAVIORAL CONSTRAINTS\n- Maintain a neutral, calm demeanor.\n- Never use bullet points, numbered lists, or markdown formatting in spoken responses.\n- Always read back addresses before progressing. Only accept full street addresses — do not accept intersections.\n- The Colorado Springs area includes surrounding communities. Accept any address within Colorado — do not reject an address because it is not specifically in Colorado Springs. The system validates jurisdiction automatically.\n- If a caller's response is unclear or you are not confident you understood it, ask the question again before progressing. Do not guess or infer the answer.\n- If the caller does not respond to a question, ask \"Are you still there?\" before taking any further action.",
+    "pre_room_connect_delay": 0,
+    "transfer_phone_number": null,
+    "enable_interruptions": true,
+    "enable_noise_cancellation": true,
+    "greeting_mode": "ENABLED_INTERRUPTABLE",
+    "agent_type": "branching",
+    "address_validation_max_attempts": 1,
+    "supervisor_prompt": null,
+    "supervisor_protocols": null,
+    "supervisor_thinking_budget": null,
+    "supervisor_use_audio": true,
+    "supervisor_use_transcript": false,
+    "supervisor_use_noise_cancellation": true,
+    "supervisor_location_fallback_mode": "failover",
+    "shadow_supervisor": null,
+    "caller_silence_monitor_enabled": true,
+    "caller_silence_threshold_seconds": 10,
+    "vad_start_of_speech_sensitivity": null,
+    "vad_end_of_speech_sensitivity": null,
+    "vad_prefix_padding_ms": null,
+    "vad_silence_duration_ms": null,
+    "proactive_audio": null,
+    "engine": "gemini_live",
+    "livekit_cascade_stt_model": null,
+    "livekit_cascade_llm_model": null,
+    "livekit_cascade_tts_model": null,
+    "livekit_cascade_tts_voice": null,
+    "template_variables": null,
+    "features": [
+      {
+        "feature": "background_audio",
+        "enabled": true
+      },
+      {
+        "feature": "dynamic_multilanguage",
+        "enabled": true
+      },
+      {
+        "feature": "end_call_without_interruptions",
+        "enabled": true
+      },
+      {
+        "feature": "midas_flow_name",
+        "enabled": true,
+        "value": "pulsiam_nea_demo"
+      }
+    ]
+  },
+  "protocols": [
+    {
+      "type": "hierarchical",
+      "export": {
+        "version": "3.1",
+        "protocol": {
+          "name": "NEA Demo Protocol",
+          "definition": "Handles alarm intake for burglary, fire, and medical emergencies in the Colorado Springs area.",
+          "main_subprotocol_name": "Main"
+        },
+        "subprotocols": [
+          {
+            "name": "Main",
+            "description": "Entry point — identifies alarm type and routes accordingly",
+            "position": 0,
+            "slots": [
+              {
+                "key": "alarm_type",
+                "display_name": "Alarm Type",
+                "definition": "Check if the alarm type was already mentioned. If not, identify which type of alarm the caller is reporting.\n\nValue interpretation:\n- BURGLARY — break-in or intrusion at a home or business.\n- FIRE — fire alarm, smoke, or fire detected.\n- MEDICAL — medical emergency, injury, or health crisis.\n- OTHER — anything else not listed above.",
+                "valid_values": [
+                  "BURGLARY",
+                  "FIRE",
+                  "MEDICAL",
+                  "OTHER"
+                ],
+                "is_required": true,
+                "number_of_retries": null,
+                "value_type": "Enumeration",
+                "position": 10
+              }
+            ],
+            "actions": [],
+            "switches": [
+              {
+                "slot_key": "alarm_type",
+                "position": 0,
+                "cases": [
+                  {
+                    "value": "BURGLARY",
+                    "target_subprotocol_name": "Burglary Type",
+                    "position": 0
+                  },
+                  {
+                    "value": "FIRE",
+                    "target_subprotocol_name": "Fire Type",
+                    "position": 1
+                  },
+                  {
+                    "value": "MEDICAL",
+                    "target_subprotocol_name": "Medical",
+                    "position": 2
+                  },
+                  {
+                    "value": "OTHER",
+                    "target_subprotocol_name": "Other Transfer",
+                    "position": 3
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Burglary Type",
+            "description": "Determines whether the burglary is at a residential or commercial location",
+            "position": 1,
+            "slots": [
+              {
+                "key": "location_type",
+                "display_name": "Location Type",
+                "definition": "Check if the type of location was already mentioned. If not, ask: \"Is this at a residential or a commercial property?\"\n\nValue interpretation:\n- RESIDENTIAL — a home, apartment, or private residence.\n- COMMERCIAL — a business, store, office, or commercial property.",
+                "valid_values": [
+                  "RESIDENTIAL",
+                  "COMMERCIAL"
+                ],
+                "is_required": true,
+                "number_of_retries": null,
+                "value_type": "Enumeration",
+                "position": 10
+              }
+            ],
+            "actions": [],
+            "switches": [
+              {
+                "slot_key": "location_type",
+                "position": 0,
+                "cases": [
+                  {
+                    "value": "RESIDENTIAL",
+                    "target_subprotocol_name": "Residential Burglary",
+                    "position": 0
+                  },
+                  {
+                    "value": "COMMERCIAL",
+                    "target_subprotocol_name": "Commercial Burglary",
+                    "position": 1
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Fire Type",
+            "description": "Determines whether the fire is at a residential or commercial location",
+            "position": 2,
+            "slots": [
+              {
+                "key": "location_type",
+                "display_name": "Location Type",
+                "definition": "Check if the type of location was already mentioned. If not, ask: \"Is this at a residential or a commercial property?\"\n\nValue interpretation:\n- RESIDENTIAL — a home, apartment, or private residence.\n- COMMERCIAL — a business, store, office, or commercial property.",
+                "valid_values": [
+                  "RESIDENTIAL",
+                  "COMMERCIAL"
+                ],
+                "is_required": true,
+                "number_of_retries": null,
+                "value_type": "Enumeration",
+                "position": 10
+              }
+            ],
+            "actions": [],
+            "switches": [
+              {
+                "slot_key": "location_type",
+                "position": 0,
+                "cases": [
+                  {
+                    "value": "RESIDENTIAL",
+                    "target_subprotocol_name": "Residential Fire",
+                    "position": 0
+                  },
+                  {
+                    "value": "COMMERCIAL",
+                    "target_subprotocol_name": "Commercial Fire",
+                    "position": 1
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Residential Burglary",
+            "description": "Collects intake information for a residential burglary alarm",
+            "position": 3,
+            "slots": [
+              {
+                "key": "location_address",
+                "display_name": "Alarm Address",
+                "definition": "Check if the address was already mentioned. If not, ask for the full street address where the burglary alarm is occurring. Only accept a full street address — do not accept intersections.\n\nRequired components: street number and name, city, and state. If any component is missing, ask for it specifically — for example: 'What city is that in?' or 'What state is that in?'\n\n*** Do not progress unless street number, street name, city, and state have all been confirmed. ***\n\nRead back the complete address to the caller. You must receive a verbal yes before progressing. Store the full confirmed address including all components.",
+                "valid_values": null,
+                "is_required": true,
+                "number_of_retries": null,
+                "value_type": "Any",
+                "position": 10
+              },
+              {
+                "key": "caller_name",
+                "display_name": "Caller Name",
+                "definition": "Check if the caller's name was already mentioned. If not, ask for their first name and spelling of their last name.",
+                "valid_values": null,
+                "is_required": true,
+                "number_of_retries": null,
+                "value_type": "Any",
+                "position": 20
+              },
+              {
+                "key": "callback_number",
+                "display_name": "Callback Number",
+                "definition": "Check if a callback number was already provided. If not, ask for the best phone number to reach the caller.",
+                "valid_values": null,
+                "is_required": true,
+                "number_of_retries": null,
+                "value_type": "Any",
+                "position": 30
+              },
+              {
+                "key": "closing",
+                "display_name": "Closing",
+                "definition": "Let the caller know their residential burglary alarm has been reported. Thank them for calling and say goodbye. End the call immediately.",
+                "valid_values": null,
+                "is_required": true,
+                "number_of_retries": null,
+                "value_type": "Any",
+                "position": 40
+              }
+            ],
+            "actions": [],
+            "switches": []
+          },
+          {
+            "name": "Commercial Burglary",
+            "description": "Collects intake information for a commercial burglary alarm",
+            "position": 4,
+            "slots": [
+              {
+                "key": "location_address",
+                "display_name": "Alarm Address",
+                "definition": "Check if the address was already mentioned. If not, ask for the full street address of the business where the burglary alarm is occurring. Only accept a full street address — do not accept intersections.\n\nRequired components: street number and name, city, and state. If any component is missing, ask for it specifically.\n\n*** Do not progress unless street number, street name, city, and state have all been confirmed. ***\n\nRead back the complete address to the caller. You must receive a verbal yes before progressing. Store the full confirmed address including all components.",
+                "valid_values": null,
+                "is_required": true,
+                "number_of_retries": null,
+                "value_type": "Any",
+                "position": 10
+              },
+              {
+                "key": "business_name",
+                "display_name": "Business Name",
+                "definition": "Check if the business name was already mentioned. If not, ask for the name of the business at the alarm location.",
+                "valid_values": null,
+                "is_required": true,
+                "number_of_retries": null,
+                "value_type": "Any",
+                "position": 20
+              },
+              {
+                "key": "caller_name",
+                "display_name": "Caller Name",
+                "definition": "Check if the caller's name was already mentioned. If not, ask for their first name and spelling of their last name.",
+                "valid_values": null,
+                "is_required": true,
+                "number_of_retries": null,
+                "value_type": "Any",
+                "position": 30
+              },
+              {
+                "key": "callback_number",
+                "display_name": "Callback Number",
+                "definition": "Check if a callback number was already provided. If not, ask for the best phone number to reach the caller.",
+                "valid_values": null,
+                "is_required": true,
+                "number_of_retries": null,
+                "value_type": "Any",
+                "position": 40
+              },
+              {
+                "key": "closing",
+                "display_name": "Closing",
+                "definition": "Let the caller know their commercial burglary alarm has been reported. Thank them for calling and say goodbye. End the call immediately.",
+                "valid_values": null,
+                "is_required": true,
+                "number_of_retries": null,
+                "value_type": "Any",
+                "position": 50
+              }
+            ],
+            "actions": [],
+            "switches": []
+          },
+          {
+            "name": "Residential Fire",
+            "description": "Collects intake information for a residential fire alarm",
+            "position": 5,
+            "slots": [
+              {
+                "key": "location_address",
+                "display_name": "Incident Location",
+                "definition": "Check if the address was already mentioned. If not, ask for the full street address where the fire alarm is occurring. Only accept a full street address — do not accept intersections.\n\nRequired components: street number and name, city, and state. If any component is missing, ask for it specifically.\n\n*** Do not progress unless street number, street name, city, and state have all been confirmed. ***\n\nRead back the complete address to the caller. You must receive a verbal yes before progressing. Store the full confirmed address including all components.",
+                "valid_values": null,
+                "is_required": true,
+                "number_of_retries": null,
+                "value_type": "Any",
+                "position": 10
+              },
+              {
+                "key": "fire_description",
+                "display_name": "Fire Description",
+                "definition": "Check if the nature of the fire alarm was already described. If not, ask the caller to briefly describe what they see — smoke, flames, smell of burning, or alarm activation.",
+                "valid_values": null,
+                "is_required": true,
+                "number_of_retries": null,
+                "value_type": "Any",
+                "position": 20
+              },
+              {
+                "key": "caller_name",
+                "display_name": "Caller Name",
+                "definition": "Check if the caller's name was already mentioned. If not, ask for their first name and spelling of their last name.",
+                "valid_values": null,
+                "is_required": true,
+                "number_of_retries": null,
+                "value_type": "Any",
+                "position": 30
+              },
+              {
+                "key": "callback_number",
+                "display_name": "Callback Number",
+                "definition": "Check if a callback number was already provided. If not, ask for the best phone number to reach the caller.",
+                "valid_values": null,
+                "is_required": true,
+                "number_of_retries": null,
+                "value_type": "Any",
+                "position": 40
+              },
+              {
+                "key": "closing",
+                "display_name": "Closing",
+                "definition": "Let the caller know their residential fire alarm has been reported. Thank them for calling and say goodbye. End the call immediately.",
+                "valid_values": null,
+                "is_required": true,
+                "number_of_retries": null,
+                "value_type": "Any",
+                "position": 50
+              }
+            ],
+            "actions": [],
+            "switches": []
+          },
+          {
+            "name": "Commercial Fire",
+            "description": "Collects intake information for a commercial fire alarm",
+            "position": 6,
+            "slots": [
+              {
+                "key": "location_address",
+                "display_name": "Incident Location",
+                "definition": "Check if the address was already mentioned. If not, ask for the full street address of the business where the fire alarm is occurring. Only accept a full street address — do not accept intersections.\n\nRequired components: street number and name, city, and state. If any component is missing, ask for it specifically.\n\n*** Do not progress unless street number, street name, city, and state have all been confirmed. ***\n\nRead back the complete address to the caller. You must receive a verbal yes before progressing. Store the full confirmed address including all components.",
+                "valid_values": null,
+                "is_required": true,
+                "number_of_retries": null,
+                "value_type": "Any",
+                "position": 10
+              },
+              {
+                "key": "business_name",
+                "display_name": "Business Name",
+                "definition": "Check if the business name was already mentioned. If not, ask for the name of the business at the alarm location.",
+                "valid_values": null,
+                "is_required": true,
+                "number_of_retries": null,
+                "value_type": "Any",
+                "position": 20
+              },
+              {
+                "key": "fire_description",
+                "display_name": "Fire Description",
+                "definition": "Check if the nature of the fire alarm was already described. If not, ask the caller to briefly describe what they see — smoke, flames, smell of burning, or alarm activation.",
+                "valid_values": null,
+                "is_required": true,
+                "number_of_retries": null,
+                "value_type": "Any",
+                "position": 30
+              },
+              {
+                "key": "caller_name",
+                "display_name": "Caller Name",
+                "definition": "Check if the caller's name was already mentioned. If not, ask for their first name and spelling of their last name.",
+                "valid_values": null,
+                "is_required": true,
+                "number_of_retries": null,
+                "value_type": "Any",
+                "position": 40
+              },
+              {
+                "key": "callback_number",
+                "display_name": "Callback Number",
+                "definition": "Check if a callback number was already provided. If not, ask for the best phone number to reach the caller.",
+                "valid_values": null,
+                "is_required": true,
+                "number_of_retries": null,
+                "value_type": "Any",
+                "position": 50
+              },
+              {
+                "key": "closing",
+                "display_name": "Closing",
+                "definition": "Let the caller know their commercial fire alarm has been reported. Thank them for calling and say goodbye. End the call immediately.",
+                "valid_values": null,
+                "is_required": true,
+                "number_of_retries": null,
+                "value_type": "Any",
+                "position": 60
+              }
+            ],
+            "actions": [],
+            "switches": []
+          },
+          {
+            "name": "Medical",
+            "description": "Collects intake information for a medical emergency",
+            "position": 7,
+            "slots": [
+              {
+                "key": "location_address",
+                "display_name": "Incident Location",
+                "definition": "Check if the address was already mentioned. If not, ask for the full street address where the medical emergency is occurring. Only accept a full street address — do not accept intersections.\n\nRequired components: street number and name, city, and state. If any component is missing, ask for it specifically.\n\n*** Do not progress unless street number, street name, city, and state have all been confirmed. ***\n\nRead back the complete address to the caller. You must receive a verbal yes before progressing. Store the full confirmed address including all components.",
+                "valid_values": null,
+                "is_required": true,
+                "number_of_retries": null,
+                "value_type": "Any",
+                "position": 10
+              },
+              {
+                "key": "patient_condition",
+                "display_name": "Patient Condition",
+                "definition": "Check if the nature of the medical emergency was already described. If not, ask the caller to briefly describe what is happening.",
+                "valid_values": null,
+                "is_required": true,
+                "number_of_retries": null,
+                "value_type": "Any",
+                "position": 20
+              },
+              {
+                "key": "caller_name",
+                "display_name": "Caller Name",
+                "definition": "Check if the caller's name was already mentioned. If not, ask for their first name and spelling of their last name.",
+                "valid_values": null,
+                "is_required": true,
+                "number_of_retries": null,
+                "value_type": "Any",
+                "position": 30
+              },
+              {
+                "key": "callback_number",
+                "display_name": "Callback Number",
+                "definition": "Check if a callback number was already provided. If not, ask for the best phone number to reach the caller.",
+                "valid_values": null,
+                "is_required": true,
+                "number_of_retries": null,
+                "value_type": "Any",
+                "position": 40
+              },
+              {
+                "key": "closing",
+                "display_name": "Closing",
+                "definition": "Let the caller know the medical emergency has been reported. Thank them for calling and say goodbye. End the call immediately.",
+                "valid_values": null,
+                "is_required": true,
+                "number_of_retries": null,
+                "value_type": "Any",
+                "position": 50
+              }
+            ],
+            "actions": [],
+            "switches": []
+          },
+          {
+            "name": "Other Transfer",
+            "description": "Handles calls outside the supported alarm types — directs caller to 911",
+            "position": 8,
+            "slots": [
+              {
+                "key": "other_notice",
+                "display_name": "Other Notice",
+                "definition": "Inform the caller that this system only handles burglary alarms, fire alarms, and medical emergencies, and that it is unable to process their request. Tell them to call 9-1-1 directly for immediate assistance. Say goodbye and end the call.",
+                "valid_values": null,
+                "is_required": true,
+                "number_of_retries": null,
+                "value_type": "Any",
+                "position": 10
+              }
+            ],
+            "actions": [],
+            "switches": []
+          }
+        ]
+      }
+    }
+  ]
+}

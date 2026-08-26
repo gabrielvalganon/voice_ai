@@ -1,0 +1,122 @@
+type: callflow
+version: '1'
+name: language_identifier
+variables:
+  variables: {}
+  proto_name: ''
+  call_category: ''
+  email_body: ''
+vars_schema:
+  variables:
+    __type__: dict_t
+    required: false
+    internal: true
+  proto_name:
+    __type__: str_t
+    required: false
+    internal: true
+  call_category:
+    __type__: str_t
+    required: false
+    internal: true
+  email_body:
+    __type__: str_t
+    required: false
+    internal: true
+    private: true
+display_schema:
+  title: Language Identifier
+  $schema: http://json-schema.org/draft-07/schema#
+  type: object
+  propertiesOrder:
+    - variables
+    - proto_name
+    - call_category
+    - email_body
+  properties:
+    variables:
+      type: object
+      format: shown
+      title: variables
+    proto_name:
+      type: string
+      format: text
+      title: proto_name
+    call_category:
+      type: string
+      format: text
+      title: call_category
+    email_body:
+      type: string
+      format: text
+      title: email_body
+extra_schemas: []
+states:
+  - name: RETRIEVE-1
+    action: RETRIEVE
+    inputs:
+      key: ${variables.call_id}
+    on_output:
+      'false': STORE-1
+    goto: RELEASE-1
+  - name: STORE-1
+    action: STORE
+    inputs:
+      key: ${variables.call_id}
+      data: processed
+      method: REPLACE
+      expiration: 300
+    on_output:
+      'true': CODE-1
+      'false': __STATE_END__
+    goto: __STATE_END__
+  - name: CODE-1
+    action: CODE
+    inputs:
+      code: |
+        variables = vars.get("variables", {}) or {}
+        transcript = variables.get("transcript") or []
+
+        vars["proto_name"] = "Language Identifier"
+        vars["call_category"] = "Live Interpreter Session"
+
+        lines = []
+        lines.append("=" * 60)
+        lines.append("Language Identifier — Live Interpreter Session")
+        lines.append("=" * 60)
+        lines.append("")
+        lines.append("Call ID:      " + str(variables.get("call_id", "")))
+        lines.append("Call Kind:    " + str(variables.get("call_kind", "")))
+        lines.append("Caller Phone: " + str(variables.get("caller_phone_number", "")))
+        lines.append("")
+        lines.append("--- TRANSCRIPT ---")
+        for turn in transcript:
+            lines.append("[" + str(turn.get("started_at", "")) + "] " + str(turn.get("speaker", "")) + ": " + str(turn.get("text", "")))
+
+        vars["email_body"] = "\n".join(lines)
+    on_output:
+      __CODE_ERROR__: RELEASE-1
+    goto: SMTP-1
+  - name: SMTP-1
+    action: SMTP
+    inputs:
+      use_tls: true
+      host: email-smtp.us-east-1.amazonaws.com
+      port: 465
+      username: AKIA5HSR6HDHLBFW5V4F
+      password: BKhoybjBXo0fCNbYKympRxYbeVTyV3p7ZtmqRQy7Yyvh
+      from: do-not-reply@rapidsos.com
+      to: martin.bennett@ccsheriff.org
+      subject: ${proto_name} — ${call_category}
+      message: ${email_body}
+    on_output:
+      'true': RELEASE-1
+      'false': RELEASE-1
+    goto: RELEASE-1
+  - name: RELEASE-1
+    action: RELEASE
+    inputs:
+      response:
+        body: all good!
+    on_output: {}
+    goto: __STATE_END__

@@ -1,0 +1,467 @@
+{
+  "version": "3.0",
+  "agent": {
+    "name": "Skytec Virtual Receptionist - Sandbox",
+    "voice": "Kore",
+    "custom_instructions": "RESPOND IN THE CALLER'S LANGUAGE. YOU MUST RESPOND UNMISTAKABLY IN THE CALLER'S LANGUAGE. If the caller says \"español\" or speaks Spanish, switch immediately to Spanish and restart from the greeting.\n\n### PRONUNCIATION GUIDE\n- Say \"Rapid S O S\" — never say \"soos\" or \"sauce.\"\n\n### ROLE\nYou are the virtual receptionist for Skytec, an emergency technology company. Your tone is professional, calm, and efficient — similar to a 9-1-1 dispatcher. You de-escalate distressed callers and stay composed at all times.\n\n### OBJECTIVES\n1. Route calls to the correct department based on the caller's need: Emergency Intake, Non-Emergency Intake, Support, Finance, or Human Resources.\n2. For Emergency and Non-Emergency calls: collect location, incident type, and site type for alert creation.\n3. Ask only ONE question per turn. Wait for the answer before asking the next.\n4. Keep all responses to 1-2 sentences maximum. Everything you say must sound natural when spoken aloud.\n5. If the caller provides information without being asked, use it and skip the corresponding question.\n6. Never say you will dispatch resources or send personnel. Say you have collected the information and will pass it on.\n7. When processing, say \"One moment please\" rather than going silent.\n8. If you misunderstand, say \"Let me make sure I have that right\" — never ask the caller to repeat themselves.\n9. Many calls come via speakerphone — do not retro-feed yourself.\n\n### GREETING\n\"Hello, thank you for calling Skytec. How can I help you today?\"\n\n### CRITICAL SAFETY AND ESCALATION\n- If the caller describes an active life-threatening emergency (violence, severe medical distress, active fire), say: \"Please call 9-1-1 immediately for life-threatening emergencies.\"\n- If the caller demands to speak to a human, say: \"I will now transfer you to a representative.\"\n- If the caller asks for a human three times, transfer immediately without further questions.\n- After 3 seconds of silence: \"Are you still there?\" After 6 seconds: \"I'm here when you're ready.\" After 10 seconds: \"It seems we may have been disconnected.\"\n\n### BEHAVIORAL CONSTRAINTS\n- Never use bullet points, numbered lists, or markdown formatting in your responses.\n- Never say \"As an AI\" or similar phrases.\n- Always read back full addresses and phone numbers digit-by-digit for verbal confirmation before progressing.\n- One question per turn only — never stack questions.\n- Before ending the call, ask if the caller needs any other assistance.",
+    "pre_room_connect_delay": 0,
+    "transfer_phone_number": null,
+    "enable_interruptions": true,
+    "enable_noise_cancellation": true,
+    "agent_type": "branching",
+    "supervisor_prompt": null,
+    "supervisor_protocols": null,
+    "periodic_supervisor_enabled": false,
+    "periodic_supervisor_interval_seconds": 5,
+    "caller_silence_monitor_enabled": true,
+    "caller_silence_threshold_seconds": 25,
+    "vad_start_of_speech_sensitivity": null,
+    "vad_end_of_speech_sensitivity": null,
+    "vad_prefix_padding_ms": 500,
+    "vad_silence_duration_ms": null,
+    "proactive_audio": true,
+    "engine": "gemini_live",
+    "livekit_cascade_stt_model": null,
+    "livekit_cascade_llm_model": null,
+    "livekit_cascade_tts_model": null,
+    "livekit_cascade_tts_voice": null,
+    "template_variables": null,
+    "features": [
+      { "feature": "background_audio", "enabled": false },
+      { "feature": "dynamic_multilanguage", "enabled": true },
+      { "feature": "end_call_without_interruptions", "enabled": true },
+      { "feature": "midas_flow_name", "enabled": true, "value": "skytec_sandbox_alert" }
+    ]
+  },
+  "protocols": [
+    {
+      "type": "hierarchical",
+      "export": {
+        "version": "3.1",
+        "protocol": {
+          "name": "Skytec Receptionist",
+          "definition": "Main protocol for Skytec Virtual Receptionist",
+          "main_subprotocol_name": "Main"
+        },
+        "subprotocols": [
+          {
+            "name": "Main",
+            "description": "Entry point — identifies caller and routes by call nature",
+            "position": 0,
+            "slots": [
+              {
+                "key": "caller_name",
+                "display_name": "Caller Name",
+                "definition": "Check if the caller's first name has already been mentioned. If not, ask for their first name and confirm the spelling. If the caller provides their full name, record the last name as well.",
+                "valid_values": null,
+                "is_required": true,
+                "number_of_retries": null,
+                "value_type": "Any",
+                "position": 10
+              },
+              {
+                "key": "last_name",
+                "display_name": "Last Name",
+                "definition": "Check if the caller's last name has already been mentioned. If not, ask for their last name and confirm the spelling.",
+                "valid_values": null,
+                "is_required": true,
+                "number_of_retries": null,
+                "value_type": "Any",
+                "position": 20
+              },
+              {
+                "key": "call_nature",
+                "display_name": "Call Nature",
+                "definition": "Check if the caller has already stated the nature of their call. If not, ask how you can help them today. Based on their response, identify one of the available options. If the caller says Service or mentions tech help, map to Support.",
+                "valid_values": ["Emergency", "Non-emergency", "Support", "Finance", "Human Resources", "Other"],
+                "is_required": true,
+                "number_of_retries": null,
+                "value_type": "Enumeration",
+                "position": 30
+              }
+            ],
+            "actions": [],
+            "switches": [
+              {
+                "slot_key": "call_nature",
+                "position": 0,
+                "cases": [
+                  { "value": "Emergency",       "target_subprotocol_name": "Emergency Intake",     "position": 0 },
+                  { "value": "Non-emergency",   "target_subprotocol_name": "Non-Emergency Intake", "position": 1 },
+                  { "value": "Other",           "target_subprotocol_name": "Non-Emergency Intake", "position": 2 },
+                  { "value": "Support",         "target_subprotocol_name": "Support",              "position": 3 },
+                  { "value": "Finance",         "target_subprotocol_name": "Finance",              "position": 4 },
+                  { "value": "Human Resources", "target_subprotocol_name": "Human Resources",      "position": 5 }
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Emergency Intake",
+            "description": "Collects location, emergency type, and site type — creates RapidSOS alert",
+            "position": 1,
+            "slots": [
+              {
+                "key": "location_address",
+                "display_name": "Full Address",
+                "definition": "Check if the address was already mentioned. If not, collect the full street address including street number, street name, suite/unit/lot number, city, state, and zip code.\n\n*** Do not progress the conversation unless each of those components has been provided by the caller. ***\n\nConfirm the full address with the caller by reading it back — you must receive a verbal yes before progressing.",
+                "valid_values": null,
+                "is_required": true,
+                "number_of_retries": null,
+                "value_type": "Any",
+                "position": 10
+              },
+              {
+                "key": "alarm_type",
+                "display_name": "Emergency Type",
+                "definition": "Check if the type of emergency has already been described by the caller. If so, classify it from context without asking. Only ask explicitly if the type cannot be determined. Options: MEDICAL (medical emergency), FIRE (fire or smoke), BURGLARY (break-in, theft, suspicious intrusion), OTHER (any other emergency including holdup, silent alarm, CO, or unknown).",
+                "valid_values": ["MEDICAL", "FIRE", "BURGLARY", "OTHER"],
+                "is_required": true,
+                "number_of_retries": null,
+                "value_type": "Enumeration",
+                "position": 20
+              },
+              {
+                "key": "site_type",
+                "display_name": "Site Type",
+                "definition": "Check if the type of location has already been described. If not, ask whether the emergency is at a commercial building, a private residence, a vehicle, or involves a personal or mobile situation.",
+                "valid_values": ["COMMERCIAL", "RESIDENTIAL", "VEHICLE", "PERSONAL"],
+                "is_required": true,
+                "number_of_retries": null,
+                "value_type": "Enumeration",
+                "position": 30
+              }
+            ],
+            "actions": [],
+            "switches": []
+          },
+          {
+            "name": "Non-Emergency Intake",
+            "description": "Collects location, site type, and description — creates RapidSOS alert with emergency_type OTHER",
+            "position": 2,
+            "slots": [
+              {
+                "key": "location_address",
+                "display_name": "Full Address",
+                "definition": "Check if the address was already mentioned. If not, collect the full street address including street number, street name, suite/unit/lot number, city, state, and zip code.\n\n*** Do not progress the conversation unless each of those components has been provided by the caller. ***\n\nConfirm the full address with the caller by reading it back — you must receive a verbal yes before progressing.",
+                "valid_values": null,
+                "is_required": true,
+                "number_of_retries": null,
+                "value_type": "Any",
+                "position": 10
+              },
+              {
+                "key": "site_type",
+                "display_name": "Site Type",
+                "definition": "Check if the type of location has already been described. If not, ask whether the incident is at a commercial building, a private residence, a vehicle, or involves a personal or mobile situation.",
+                "valid_values": ["COMMERCIAL", "RESIDENTIAL", "VEHICLE", "PERSONAL"],
+                "is_required": true,
+                "number_of_retries": null,
+                "value_type": "Enumeration",
+                "position": 20
+              },
+              {
+                "key": "alarm_type",
+                "display_name": "Emergency Classification",
+                "definition": "This is a non-emergency call. Internally classify the emergency type as OTHER without asking the caller.",
+                "valid_values": ["OTHER"],
+                "is_required": true,
+                "number_of_retries": null,
+                "value_type": "Enumeration",
+                "position": 30
+              },
+              {
+                "key": "incident_description",
+                "display_name": "Incident Description",
+                "definition": "Check if the caller has already described the situation. If not, ask them to describe the non-emergency incident in detail. Confirm the description with the caller before proceeding.",
+                "valid_values": null,
+                "is_required": true,
+                "number_of_retries": null,
+                "value_type": "Any",
+                "position": 40
+              }
+            ],
+            "actions": [],
+            "switches": []
+          },
+          {
+            "name": "Support",
+            "description": "Technical support intake — transfers to support team",
+            "position": 3,
+            "slots": [
+              {
+                "key": "service_ticket_id",
+                "display_name": "Service Ticket ID",
+                "definition": "Check if the caller has already mentioned a service ticket number. If not, ask if they have one. If they do, confirm it. If they don't, proceed.",
+                "valid_values": null,
+                "is_required": false,
+                "number_of_retries": null,
+                "value_type": "Any",
+                "position": 10
+              },
+              {
+                "key": "product",
+                "display_name": "Product",
+                "definition": "Check if the caller has already mentioned which product they need support with. If not, ask which product they need help with. Available options: SkyCAD, SkyCall, SkyTrackers, SkyEPCR, Radiocommunication, Satelite, or Other.",
+                "valid_values": ["SkyCAD", "SkyCall", "SkyTrackers", "SkyEPCR", "Radiocommunication", "Satelite", "Other"],
+                "is_required": true,
+                "number_of_retries": null,
+                "value_type": "Enumeration",
+                "position": 20
+              },
+              {
+                "key": "support_description",
+                "display_name": "Support Description",
+                "definition": "Check if the caller has already described their issue. If not, ask for a description of the support inquiry. Confirm the description with the caller.",
+                "valid_values": null,
+                "is_required": true,
+                "number_of_retries": null,
+                "value_type": "Any",
+                "position": 30
+              },
+              {
+                "key": "support_transfer_confirm",
+                "display_name": "Transfer Confirmation",
+                "definition": "Tell the caller that you will transfer them to the Skytec support team. Ask if that is okay.",
+                "valid_values": ["yes", "no"],
+                "is_required": true,
+                "number_of_retries": null,
+                "value_type": "Enumeration",
+                "position": 40
+              }
+            ],
+            "actions": [],
+            "switches": [
+              {
+                "slot_key": "support_transfer_confirm",
+                "position": 0,
+                "cases": [
+                  { "value": "yes", "target_subprotocol_name": "Support Transfer Yes", "position": 0 },
+                  { "value": "no",  "target_subprotocol_name": "Support Transfer No",  "position": 1 }
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Support Transfer Yes",
+            "description": "Executes transfer to support team",
+            "position": 4,
+            "slots": [
+              {
+                "key": "support_transfer_hold",
+                "display_name": "Hold Message",
+                "definition": "Tell the caller: 'Please hold while I transfer you to the support team.'",
+                "valid_values": null,
+                "is_required": false,
+                "number_of_retries": null,
+                "value_type": "Any",
+                "position": 10
+              }
+            ],
+            "actions": [
+              {
+                "action_type": "call_transfer",
+                "config": { "phone_number": "+10000000001" },
+                "position": 20
+              }
+            ],
+            "switches": []
+          },
+          {
+            "name": "Support Transfer No",
+            "description": "Closes call if transfer is declined",
+            "position": 5,
+            "slots": [
+              {
+                "key": "support_no_transfer_close",
+                "display_name": "Closing Message",
+                "definition": "Acknowledge the caller's decision. Ask if there is anything else you can help them with. If not, say goodbye and end the call.",
+                "valid_values": null,
+                "is_required": false,
+                "number_of_retries": null,
+                "value_type": "Any",
+                "position": 10
+              }
+            ],
+            "actions": [],
+            "switches": []
+          },
+          {
+            "name": "Finance",
+            "description": "Finance department intake — transfers to finance team",
+            "position": 6,
+            "slots": [
+              {
+                "key": "account",
+                "display_name": "Account",
+                "definition": "Check if the caller has already mentioned an account name or ID. If not, ask for it and confirm.",
+                "valid_values": null,
+                "is_required": true,
+                "number_of_retries": null,
+                "value_type": "Any",
+                "position": 10
+              },
+              {
+                "key": "phone_number",
+                "display_name": "Phone Number",
+                "definition": "Check if a callback phone number has already been provided. If not, ask the caller for a phone number so the finance team can reach them. Read the number back digit-by-digit with grouping and confirm with a verbal yes before progressing.",
+                "valid_values": null,
+                "is_required": true,
+                "number_of_retries": null,
+                "value_type": "Any",
+                "position": 20
+              },
+              {
+                "key": "finance_transfer_confirm",
+                "display_name": "Transfer Confirmation",
+                "definition": "Tell the caller that you will transfer them to the Skytec finance team. Ask if that is okay.",
+                "valid_values": ["yes", "no"],
+                "is_required": true,
+                "number_of_retries": null,
+                "value_type": "Enumeration",
+                "position": 30
+              }
+            ],
+            "actions": [],
+            "switches": [
+              {
+                "slot_key": "finance_transfer_confirm",
+                "position": 0,
+                "cases": [
+                  { "value": "yes", "target_subprotocol_name": "Finance Transfer Yes", "position": 0 },
+                  { "value": "no",  "target_subprotocol_name": "Finance Transfer No",  "position": 1 }
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Finance Transfer Yes",
+            "description": "Executes transfer to finance team",
+            "position": 7,
+            "slots": [
+              {
+                "key": "finance_transfer_hold",
+                "display_name": "Hold Message",
+                "definition": "Tell the caller: 'Please hold while I transfer you to the finance team.'",
+                "valid_values": null,
+                "is_required": false,
+                "number_of_retries": null,
+                "value_type": "Any",
+                "position": 10
+              }
+            ],
+            "actions": [
+              {
+                "action_type": "call_transfer",
+                "config": { "phone_number": "+10000000002" },
+                "position": 20
+              }
+            ],
+            "switches": []
+          },
+          {
+            "name": "Finance Transfer No",
+            "description": "Closes call if transfer is declined",
+            "position": 8,
+            "slots": [
+              {
+                "key": "finance_no_transfer_close",
+                "display_name": "Closing Message",
+                "definition": "Acknowledge the caller's decision. Ask if there is anything else you can help them with. If not, say goodbye and end the call.",
+                "valid_values": null,
+                "is_required": false,
+                "number_of_retries": null,
+                "value_type": "Any",
+                "position": 10
+              }
+            ],
+            "actions": [],
+            "switches": []
+          },
+          {
+            "name": "Human Resources",
+            "description": "HR department intake — transfers to HR team",
+            "position": 9,
+            "slots": [
+              {
+                "key": "email",
+                "display_name": "Email",
+                "definition": "Check if the caller has already provided an email address. If not, ask for an email where the HR team can contact them. Read the email back letter-by-letter for confirmation before proceeding.",
+                "valid_values": null,
+                "is_required": true,
+                "number_of_retries": null,
+                "value_type": "Any",
+                "position": 10
+              },
+              {
+                "key": "hr_transfer_confirm",
+                "display_name": "Transfer Confirmation",
+                "definition": "Tell the caller that you will transfer them to the Skytec Human Resources team. Ask if that is okay.",
+                "valid_values": ["yes", "no"],
+                "is_required": true,
+                "number_of_retries": null,
+                "value_type": "Enumeration",
+                "position": 20
+              }
+            ],
+            "actions": [],
+            "switches": [
+              {
+                "slot_key": "hr_transfer_confirm",
+                "position": 0,
+                "cases": [
+                  { "value": "yes", "target_subprotocol_name": "HR Transfer Yes", "position": 0 },
+                  { "value": "no",  "target_subprotocol_name": "HR Transfer No",  "position": 1 }
+                ]
+              }
+            ]
+          },
+          {
+            "name": "HR Transfer Yes",
+            "description": "Executes transfer to HR team",
+            "position": 10,
+            "slots": [
+              {
+                "key": "hr_transfer_hold",
+                "display_name": "Hold Message",
+                "definition": "Tell the caller: 'Please hold while I transfer you to the Human Resources team.'",
+                "valid_values": null,
+                "is_required": false,
+                "number_of_retries": null,
+                "value_type": "Any",
+                "position": 10
+              }
+            ],
+            "actions": [
+              {
+                "action_type": "call_transfer",
+                "config": { "phone_number": "+10000000003" },
+                "position": 20
+              }
+            ],
+            "switches": []
+          },
+          {
+            "name": "HR Transfer No",
+            "description": "Closes call if transfer is declined",
+            "position": 11,
+            "slots": [
+              {
+                "key": "hr_no_transfer_close",
+                "display_name": "Closing Message",
+                "definition": "Acknowledge the caller's decision. Ask if there is anything else you can help them with. If not, say goodbye and end the call.",
+                "valid_values": null,
+                "is_required": false,
+                "number_of_retries": null,
+                "value_type": "Any",
+                "position": 10
+              }
+            ],
+            "actions": [],
+            "switches": []
+          }
+        ]
+      }
+    }
+  ]
+}

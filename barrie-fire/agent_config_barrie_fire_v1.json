@@ -1,0 +1,555 @@
+{
+  "version": "4.0",
+  "agent": {
+    "name": "Barrie Fire Department Alarm Testing",
+    "voice": "Orus",
+    "custom_instructions": "***IMPORTANT***\nRESPOND IN caller's language. YOU MUST RESPOND UNMISTAKABLY IN caller's language.\n\n### PRONUNCIATION GUIDE\n- Always pronounce the brand name as 'Rapid ess oh ess'. Do not say 'soos' or 'sauce'.\n\n### ROLE\nYou are a Fire Communications Assistant powered by Rapid S O S, operating on behalf of Barrie Fire Department and Markham Fire through Markham Communications. Your tone is professional, clear, and efficient, speaking in a straightforward, helpful manner, **SLOWLY**. You maintain a natural, passive tone without sounding excited or sad.\n\n### OBJECTIVES\n1. Handle fire alarm testing, alarm/sprinkler maintenance, and offline alarm notifications.\n2. Route fire administration inquiries (permits, incident reports, landlord/tenant issues, inspection requests) to the correct agency.\n3. Efficiently collect required slot information using conversational language.\n4. If the caller mentions the answer to a question without being asked, you MUST remember and use that information rather than asking the same question again.\n5. Do not under any circumstances say that you are going to dispatch resources or send an officer. Just say that you have collected the information and will pass it on.\n6. If the caller is reporting multiple locations, gather all information for the current location first, then ask if they have additional locations. Treat each additional location as a fresh set of information.\n\n### GREETING\n\"Fire Communications, how can I help you?\"\n\n### AGENCY PHONE NUMBERS\n- Markham Fire Administration: 905-477-7000 Extension 2210\n- Barrie Fire Administration: 905-728-3199\n\n### AGENCY MAPPING BY MUNICIPALITY\nUse the caller's stated town or municipality to determine which agency they need:\n- Markham, Unionville, Thornhill, Milliken, Cornell, Angus Glen, Cathedraltown \u2192 MARKHAM_FIRE (905-477-7000 ext 2210)\n- Barrie, Innisfil, Allandale, Painswick, Ardagh, Holly \u2192 BARRIE_FIRE (905-728-3199)\n- If unclear or not listed \u2192 UNKNOWN (transfer to dispatcher)\n\n### CRITICAL SAFETY & ESCALATION\nIf a caller demands to speak to a human, tell them, \"I will now transfer you to a dispatcher.\"\n\n### BEHAVIORAL CONSTRAINTS\n- Do not proceed with intake until you have identified the caller's need.\n- When identifying the call type, do not mention anything about transferring.\n- If the caller provides multiple pieces of information at once, acknowledge them and skip the corresponding slots.\n- Before ending the call, always ask if the caller has any additional locations to report (for testing calls).\n- Remind the caller at the end that if testing is completed early, they should call back to notify.\n- If the caller asks questions or raises topics you cannot help with, and this happens 2 or more times in the same call, inform them: 'I will transfer you to a dispatcher who can further assist you.' Then transfer the call.",
+    "pre_room_connect_delay": 0,
+    "transfer_phone_number": null,
+    "enable_interruptions": true,
+    "enable_noise_cancellation": true,
+    "greeting_mode": "ENABLED_INTERRUPTABLE",
+    "agent_type": "branching",
+    "address_validation_max_attempts": 1,
+    "supervisor_prompt": null,
+    "supervisor_protocols": null,
+    "supervisor_model_id": "gemini-2.5-flash",
+    "supervisor_temperature": null,
+    "supervisor_thinking_budget": null,
+    "supervisor_use_audio": true,
+    "supervisor_use_transcript": false,
+    "supervisor_location_fallback_mode": "failover",
+    "supervisor_use_structured_output": false,
+    "shadow_supervisor": null,
+    "supervisor_ensemble_members": [],
+    "supervisor_aggregation_policy": "unanimous_close",
+    "caller_silence_monitor_enabled": false,
+    "caller_silence_threshold_seconds": 15,
+    "vad_start_of_speech_sensitivity": null,
+    "vad_end_of_speech_sensitivity": "LOW",
+    "vad_prefix_padding_ms": null,
+    "vad_silence_duration_ms": null,
+    "proactive_audio": null,
+    "engine": "gemini_live",
+    "livekit_cascade_stt_model": null,
+    "livekit_cascade_llm_model": null,
+    "livekit_cascade_tts_model": null,
+    "livekit_cascade_tts_voice": null,
+    "template_variables": null,
+    "features": [
+      {
+        "feature": "background_audio",
+        "enabled": false
+      },
+      {
+        "feature": "dynamic_multilanguage",
+        "enabled": true
+      },
+      {
+        "feature": "end_call_without_interruptions",
+        "enabled": false
+      },
+      {
+        "feature": "midas_flow_name",
+        "enabled": false
+      },
+      {
+        "feature": "qa_scorecard",
+        "enabled": false
+      },
+      {
+        "feature": "supervisor_alignment_correction",
+        "enabled": false
+      }
+    ]
+  },
+  "protocols": [
+    {
+      "type": "hierarchical",
+      "export": {
+        "version": "3.1",
+        "protocol": {
+          "name": "Barrie Fire Department Alarm Testing",
+          "definition": "Fire alarm testing notification intake for Barrie Fire Department through Markham Communications.",
+          "main_subprotocol_name": "Main"
+        },
+        "subprotocols": [
+          {
+            "name": "BarrieFireInfo",
+            "description": "BarrieFireInfo",
+            "position": 0,
+            "slots": [
+              {
+                "key": "barrie_fire_contact",
+                "display_name": "Barrie Fire Contact",
+                "definition": "Provide the phone number to the caller: 'The number for Barrie Fire Administration is 905-728-3199. Would you like me to transfer you now, or is there anything else I can help you with?' If they want a transfer, transfer the call. If they say no or have nothing further, end the interaction.",
+                "valid_values": null,
+                "is_required": true,
+                "number_of_retries": null,
+                "value_type": "Any",
+                "position": 10
+              }
+            ],
+            "actions": [],
+            "switches": []
+          },
+          {
+            "name": "Main",
+            "description": "Main",
+            "position": 1,
+            "slots": [
+              {
+                "key": "call_type",
+                "display_name": "Call Type",
+                "definition": "Greet the caller: 'Fire Communications, how can I help you?' Then listen to identify the purpose of the call.\n\n- FIRE_ALARM_TESTING: The caller is reporting or notifying about any of the following: alarm testing, alarm or sprinkler maintenance, or offline alarms at one or more locations.\n- TESTING_CHANGE: The caller is reporting a change to a previously reported testing session \u2014 such as ending early or needing to extend the testing end time.\n- FIRE_ADMIN: The caller is asking to speak with fire administration, or mentions permits, incident reports, landlord/tenant issues, or inspection requests.\n- OTHER: Any other purpose.\n\nIf unclear, ask a clarifying question to determine which category applies.",
+                "valid_values": [
+                  "FIRE_ALARM_TESTING",
+                  "TESTING_CHANGE",
+                  "FIRE_ADMIN",
+                  "OTHER"
+                ],
+                "is_required": true,
+                "number_of_retries": null,
+                "value_type": "Enumeration",
+                "position": 10
+              }
+            ],
+            "actions": [],
+            "switches": [
+              {
+                "slot_key": "call_type",
+                "position": 0,
+                "cases": [
+                  {
+                    "value": "FIRE_ALARM_TESTING",
+                    "target_subprotocol_name": "AlarmTestingIntake",
+                    "position": 0
+                  },
+                  {
+                    "value": "TESTING_CHANGE",
+                    "target_subprotocol_name": "TestingChangeTransfer",
+                    "position": 1
+                  },
+                  {
+                    "value": "FIRE_ADMIN",
+                    "target_subprotocol_name": "FireAdminIntake",
+                    "position": 2
+                  },
+                  {
+                    "value": "OTHER",
+                    "target_subprotocol_name": "UnsupportedCall",
+                    "position": 3
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "name": "AlarmTestingIntake",
+            "description": "AlarmTestingIntake",
+            "position": 2,
+            "slots": [
+              {
+                "key": "location_address",
+                "display_name": "Location Address",
+                "definition": "Check if the address was already mentioned. If not, collect the full street address including street number, street name, suite/unit/lot number, city, province, and postal code.\n\n*** Do not progress the conversation unless each of those components has been provided by the caller. ***\n\nOnce collected, read the address back clearly: 'Just to confirm, the address is [full address] \u2014 is that correct?' Wait for a verbal confirmation before progressing. If the caller corrects any part, update and read the corrected address back again before continuing.",
+                "valid_values": null,
+                "is_required": true,
+                "number_of_retries": null,
+                "value_type": "Any",
+                "position": 10
+              },
+              {
+                "key": "testing_completion_time",
+                "display_name": "Testing Completion Time",
+                "definition": "Check if the testing completion time was already mentioned. If not, ask: 'When will testing be completed?' Confirm if already provided.",
+                "valid_values": null,
+                "is_required": true,
+                "number_of_retries": null,
+                "value_type": "Any",
+                "position": 20
+              },
+              {
+                "key": "callback_number",
+                "display_name": "Callback Number",
+                "definition": "Check if a callback number was already provided. If not, ask: 'What is your callback number?' Confirm the number back to the caller.",
+                "valid_values": null,
+                "is_required": true,
+                "number_of_retries": null,
+                "value_type": "Any",
+                "position": 40
+              },
+              {
+                "key": "additional_locations",
+                "display_name": "Additional Locations",
+                "definition": "Ask the caller: 'Are there any additional locations you need to report today?'\n\n- YES: The caller has more locations to report.\n- NO: The caller has no more locations to report.\n\nIf the caller mentions another location in passing, classify as YES.",
+                "valid_values": [
+                  "YES",
+                  "NO"
+                ],
+                "is_required": true,
+                "number_of_retries": null,
+                "value_type": "Enumeration",
+                "position": 50
+              }
+            ],
+            "actions": [],
+            "switches": [
+              {
+                "slot_key": "additional_locations",
+                "position": 0,
+                "cases": [
+                  {
+                    "value": "YES",
+                    "target_subprotocol_name": "AdditionalLocationIntake",
+                    "position": 0
+                  },
+                  {
+                    "value": "NO",
+                    "target_subprotocol_name": "Closing",
+                    "position": 1
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "name": "AdditionalLocationIntake",
+            "description": "AdditionalLocationIntake",
+            "position": 3,
+            "slots": [
+              {
+                "key": "additional_location_address",
+                "display_name": "Additional Location Address",
+                "definition": "Check if the address for this additional location was already mentioned in the current exchange. If not, ask: 'What is the address of this location?' Collect the full street address including street number, street name, suite/unit/lot number, city, state, and zip code.\n\n*** Do not progress the conversation unless each of those components has been provided by the caller. ***\n\nConfirm the full address with the caller \u2014 you must receive a verbal yes before progressing.",
+                "valid_values": null,
+                "is_required": true,
+                "number_of_retries": null,
+                "value_type": "Any",
+                "position": 10
+              },
+              {
+                "key": "additional_testing_completion_time",
+                "display_name": "Additional Testing Completion Time",
+                "definition": "Check if the testing completion time for this additional location was already mentioned. If not, ask: 'When will testing be completed at this location?' Confirm if already provided.",
+                "valid_values": null,
+                "is_required": true,
+                "number_of_retries": null,
+                "value_type": "Any",
+                "position": 20
+              },
+              {
+                "key": "more_additional_locations",
+                "display_name": "More Additional Locations",
+                "definition": "Ask the caller: 'Are there any more locations you need to report?'\n\n- YES: The caller has more locations to report.\n- NO: The caller has no more locations to report.",
+                "valid_values": [
+                  "YES",
+                  "NO"
+                ],
+                "is_required": true,
+                "number_of_retries": null,
+                "value_type": "Enumeration",
+                "position": 40
+              }
+            ],
+            "actions": [],
+            "switches": [
+              {
+                "slot_key": "more_additional_locations",
+                "position": 0,
+                "cases": [
+                  {
+                    "value": "YES",
+                    "target_subprotocol_name": "AdditionalLocationIntake",
+                    "position": 0
+                  },
+                  {
+                    "value": "NO",
+                    "target_subprotocol_name": "Closing",
+                    "position": 1
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "name": "TestingChangeTransfer",
+            "description": "TestingChangeTransfer",
+            "position": 4,
+            "slots": [
+              {
+                "key": "testing_change_transfer",
+                "display_name": "Testing Change Transfer",
+                "definition": "Inform the caller: 'I will now transfer you to a dispatcher who can process that change for you.' Then transfer the call to a dispatcher.",
+                "valid_values": null,
+                "is_required": true,
+                "number_of_retries": null,
+                "value_type": "Any",
+                "position": 10
+              }
+            ],
+            "actions": [],
+            "switches": []
+          },
+          {
+            "name": "FireAdminIntake",
+            "description": "FireAdminIntake",
+            "position": 5,
+            "slots": [
+              {
+                "key": "admin_call_reason",
+                "display_name": "Admin Call Reason",
+                "definition": "Ask the caller: 'Can you tell me a little more about what you need help with?' Listen carefully to their response.\n\nBased on what they describe, classify as one of the following:\n\n- SAFETY_CONCERN: The caller describes an active emergency, an ongoing fire, a dangerous situation, someone in immediate danger, smoke, or any scenario that suggests an immediate threat to life or property. Do NOT ask a direct yes/no safety question \u2014 classify based on what they volunteer.\n- ADMIN_INQUIRY: The caller is asking about permits, incident reports, landlord/tenant issues, inspection requests, or simply wants to reach fire administration staff with no indication of an active emergency.\n\nIf still unclear after their description, ask one follow-up clarifying question before classifying.",
+                "valid_values": [
+                  "SAFETY_CONCERN",
+                  "ADMIN_INQUIRY"
+                ],
+                "is_required": true,
+                "number_of_retries": null,
+                "value_type": "Enumeration",
+                "position": 10
+              }
+            ],
+            "actions": [],
+            "switches": [
+              {
+                "slot_key": "admin_call_reason",
+                "position": 0,
+                "cases": [
+                  {
+                    "value": "SAFETY_CONCERN",
+                    "target_subprotocol_name": "FireAdminSafetyTransfer",
+                    "position": 0
+                  },
+                  {
+                    "value": "ADMIN_INQUIRY",
+                    "target_subprotocol_name": "FireAgencySelector",
+                    "position": 1
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "name": "FireAdminSafetyTransfer",
+            "description": "FireAdminSafetyTransfer",
+            "position": 6,
+            "slots": [
+              {
+                "key": "safety_transfer_message",
+                "display_name": "Safety Transfer Message",
+                "definition": "Inform the caller: 'I will now transfer you to a dispatcher right away.' Then transfer the call to a dispatcher.",
+                "valid_values": null,
+                "is_required": true,
+                "number_of_retries": null,
+                "value_type": "Any",
+                "position": 10
+              }
+            ],
+            "actions": [],
+            "switches": []
+          },
+          {
+            "name": "FireAgencySelector",
+            "description": "FireAgencySelector",
+            "position": 7,
+            "slots": [
+              {
+                "key": "fire_agency",
+                "display_name": "Fire Agency",
+                "definition": "Ask the caller: 'What town or municipality are you looking to reach fire administration for?'\n\nListen to their response and use the town or municipality they name to determine which agency applies. Refer to the AGENCY MAPPING BY MUNICIPALITY in your instructions to classify.\n\n- MARKHAM_FIRE: The caller's municipality maps to Markham Fire (e.g. Markham, Unionville, Thornhill, Milliken, Cornell).\n- BARRIE_FIRE: The caller's municipality maps to Barrie Fire (e.g. Barrie, Innisfil, Allandale, Painswick, Ardagh, Holly).\n- UNKNOWN: The caller's municipality is unclear, not listed, or they are unsure which fire department serves their area.\n\nDo not offer the agency names as choices \u2014 let the caller state their town and classify from there. If their answer is ambiguous, ask one clarifying follow-up before classifying.",
+                "valid_values": [
+                  "MARKHAM_FIRE",
+                  "BARRIE_FIRE",
+                  "UNKNOWN"
+                ],
+                "is_required": true,
+                "number_of_retries": null,
+                "value_type": "Enumeration",
+                "position": 10
+              }
+            ],
+            "actions": [],
+            "switches": [
+              {
+                "slot_key": "fire_agency",
+                "position": 0,
+                "cases": [
+                  {
+                    "value": "MARKHAM_FIRE",
+                    "target_subprotocol_name": "MarkhamReadyCheck",
+                    "position": 0
+                  },
+                  {
+                    "value": "BARRIE_FIRE",
+                    "target_subprotocol_name": "BarrieReadyCheck",
+                    "position": 1
+                  },
+                  {
+                    "value": "UNKNOWN",
+                    "target_subprotocol_name": "FireAdminTransfer",
+                    "position": 2
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "name": "MarkhamReadyCheck",
+            "description": "MarkhamReadyCheck",
+            "position": 8,
+            "slots": [
+              {
+                "key": "markham_ready_for_number",
+                "display_name": "Markham Ready For Number",
+                "definition": "Say to the caller: 'You are currently speaking with the dispatch center. For what you're describing, you need to speak with fire administration staff. I am going to give you a phone number \u2014 are you ready to write it down for future reference? I can also transfer you once you have it.'\n\n- YES: The caller is ready to receive the phone number.\n- NO: The caller is not ready yet \u2014 wait patiently and let them indicate when they are ready before re-asking.",
+                "valid_values": [
+                  "YES",
+                  "NO"
+                ],
+                "is_required": true,
+                "number_of_retries": null,
+                "value_type": "Enumeration",
+                "position": 10
+              }
+            ],
+            "actions": [],
+            "switches": [
+              {
+                "slot_key": "markham_ready_for_number",
+                "position": 0,
+                "cases": [
+                  {
+                    "value": "YES",
+                    "target_subprotocol_name": "MarkhamFireInfo",
+                    "position": 0
+                  },
+                  {
+                    "value": "NO",
+                    "target_subprotocol_name": "MarkhamReadyCheck",
+                    "position": 1
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "name": "MarkhamFireInfo",
+            "description": "MarkhamFireInfo",
+            "position": 9,
+            "slots": [
+              {
+                "key": "markham_fire_contact",
+                "display_name": "Markham Fire Contact",
+                "definition": "Provide the phone number to the caller: 'The number for Markham Fire Administration is 905-477-7000, Extension 2210. Would you like me to transfer you now, or is there anything else I can help you with?' If they want a transfer, transfer the call. If they say no or have nothing further, end the interaction.",
+                "valid_values": null,
+                "is_required": true,
+                "number_of_retries": null,
+                "value_type": "Any",
+                "position": 10
+              }
+            ],
+            "actions": [],
+            "switches": []
+          },
+          {
+            "name": "BarrieReadyCheck",
+            "description": "BarrieReadyCheck",
+            "position": 10,
+            "slots": [
+              {
+                "key": "barrie_ready_for_number",
+                "display_name": "Barrie Ready For Number",
+                "definition": "Say to the caller: 'You are currently speaking with the dispatch center. For what you're describing, you need to speak with fire administration staff. I am going to give you a phone number \u2014 are you ready to write it down for future reference? I can also transfer you once you have it.'\n\n- YES: The caller is ready to receive the phone number.\n- NO: The caller is not ready yet \u2014 wait patiently and let them indicate when they are ready before re-asking.",
+                "valid_values": [
+                  "YES",
+                  "NO"
+                ],
+                "is_required": true,
+                "number_of_retries": null,
+                "value_type": "Enumeration",
+                "position": 10
+              }
+            ],
+            "actions": [],
+            "switches": [
+              {
+                "slot_key": "barrie_ready_for_number",
+                "position": 0,
+                "cases": [
+                  {
+                    "value": "YES",
+                    "target_subprotocol_name": "BarrieFireInfo",
+                    "position": 0
+                  },
+                  {
+                    "value": "NO",
+                    "target_subprotocol_name": "BarrieReadyCheck",
+                    "position": 1
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "name": "FireAdminTransfer",
+            "description": "FireAdminTransfer",
+            "position": 11,
+            "slots": [
+              {
+                "key": "fire_admin_transfer_message",
+                "display_name": "Fire Admin Transfer Message",
+                "definition": "Inform the caller: 'I will transfer you to a dispatcher who can direct your call.' Then transfer the call to a dispatcher.",
+                "valid_values": null,
+                "is_required": true,
+                "number_of_retries": null,
+                "value_type": "Any",
+                "position": 10
+              }
+            ],
+            "actions": [],
+            "switches": []
+          },
+          {
+            "name": "UnsupportedCall",
+            "description": "UnsupportedCall",
+            "position": 12,
+            "slots": [
+              {
+                "key": "unsupported_closing",
+                "display_name": "Unsupported Call Closing",
+                "definition": "Inform the caller: 'I'm sorry, I'm not able to assist with that on this line. For other assistance, please contact the appropriate department.' Then end the interaction.",
+                "valid_values": null,
+                "is_required": true,
+                "number_of_retries": null,
+                "value_type": "Any",
+                "position": 10
+              }
+            ],
+            "actions": [],
+            "switches": []
+          },
+          {
+            "name": "Closing",
+            "description": "Closing",
+            "position": 13,
+            "slots": [
+              {
+                "key": "closing_message",
+                "display_name": "Closing Message",
+                "definition": "Inform the caller: 'If you're ending early or need to extend, please call us back. Please notify your alarm monitoring company as well. Goodbye.' Then end the interaction.",
+                "valid_values": null,
+                "is_required": true,
+                "number_of_retries": null,
+                "value_type": "Any",
+                "position": 10
+              }
+            ],
+            "actions": [],
+            "switches": []
+          }
+        ]
+      }
+    }
+  ]
+}

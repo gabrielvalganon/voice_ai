@@ -1,0 +1,123 @@
+type: callflow
+version: '1'
+name: skytech_test_local
+variables: {}
+
+vars_schema:
+  variables:
+    __type__: dict_t
+    required: false
+    internal: true
+  token:
+    __type__: dict_t
+    required: false
+    internal: true
+    private: true
+  access_token:
+    __type__: str_t
+    required: false
+    internal: true
+    private: true
+  webhook_response:
+    __type__: dict_t
+    required: false
+    internal: true
+
+display_schema:
+  title: skytech_test
+  $schema: http://json-schema.org/draft-07/schema#
+  type: object
+  propertiesOrder:
+    - variables
+    - token
+    - access_token
+    - webhook_response
+  properties:
+    variables:
+      type: object
+      format: hidden
+      title: variables
+    token:
+      type: object
+      format: hidden
+      title: token
+    access_token:
+      type: string
+      format: hidden
+      title: access_token
+    webhook_response:
+      type: object
+      format: hidden
+      title: webhook_response
+
+extra_schemas: []
+
+states:
+  - name: HTTP-get-token
+    action: HTTP
+    inputs:
+      method: POST
+      url: https://thicken-daringly-strode.ngrok-free.dev/oauth/token
+      headers:
+        Content-Type: application/x-www-form-urlencoded
+      body: >-
+        grant_type=client_credentials&client_id=skytech_sandbox&client_secret=skytech_secret_123
+    store: token
+    on_output:
+      'false': RELEASE-AUTH-FAIL
+    goto: CODE-extract-access-token
+
+  - name: CODE-extract-access-token
+    action: CODE
+    inputs:
+      code: |-
+        token_response = vars.get("token", {})
+        response_json = token_response.get("response_json", {})
+
+        access_token = response_json.get("access_token")
+
+        if not access_token:
+            raise Exception("No access_token returned from OAuth")
+
+        vars["access_token"] = access_token
+    on_output:
+      __CODE_ERROR__: RELEASE-AUTH-FAIL
+    goto: HTTP-skytech-webhook
+
+  - name: HTTP-skytech-webhook
+    action: HTTP
+    inputs:
+      method: POST
+      url: https://thicken-daringly-strode.ngrok-free.dev/webhook/skytech
+      headers:
+        Authorization: Bearer ${access_token}
+        Content-Type: application/json
+      json: ${variables}
+    store: webhook_response
+    on_output:
+      'false': RELEASE-WEBHOOK-FAIL
+    goto: RELEASE-SUCCESS
+
+  - name: RELEASE-SUCCESS
+    action: RELEASE
+    inputs:
+      status_code: 200
+      response: ${webhook_response}
+    on_output: {}
+    goto: __STATE_END__
+
+  - name: RELEASE-AUTH-FAIL
+    action: RELEASE
+    inputs:
+      status_code: 401
+      response: ${token}
+    on_output: {}
+    goto: __STATE_END__
+
+  - name: RELEASE-WEBHOOK-FAIL
+    action: RELEASE
+    inputs:
+      status_code: 500
+      response: ${webhook_response}
+    on_output: {}
+    goto: __STATE_END__

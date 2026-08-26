@@ -1,0 +1,256 @@
+type: callflow
+version: '1'
+name: nea_integration
+variables:
+  location:
+    street_1: ''
+    street_2: ''
+    city: ''
+    state: ''
+    zip_code: ''
+    country: ''
+  physical_address: ''
+  call_summary: ''
+  caller_name: ''
+  callback_number: ''
+  emergency_type: ''
+  site_type: ''
+  report_type: ''
+vars_schema:
+  emergency_type:
+    __type__: str_t
+    values:
+      - BURGLARY
+      - FIRE
+      - MEDICAL
+      - OTHER
+  site_type:
+    __type__: str_t
+    values:
+      - RESIDENTIAL
+      - COMMERCIAL
+      - PERSONAL
+  report_type:
+    __type__: str_t
+    required: false
+    internal: true
+  physical_address:
+    __type__: str_t
+    required: false
+    internal: true
+  call_summary:
+    __type__: str_t
+    required: false
+  caller_name:
+    __type__: str_t
+    required: false
+  callback_number:
+    __type__: str_t
+    required: false
+  location:
+    street_1:
+      __type__: str_t
+      required: false
+    street_2:
+      __type__: str_t
+      required: false
+    city:
+      __type__: str_t
+      required: false
+    state:
+      __type__: str_t
+      required: false
+    zip_code:
+      __type__: str_t
+      required: false
+    country:
+      __type__: str_t
+      required: false
+  timestamp:
+    __type__: number_t
+    required: false
+    internal: true
+  source_id:
+    __type__: str_t
+    required: false
+    internal: true
+  alert_create_output:
+    __type__: dict_t
+    required: false
+    internal: true
+    private: true
+display_schema:
+  title: NEA Demo
+  $schema: http://json-schema.org/draft-07/schema#
+  type: object
+  propertiesOrder:
+    - call_summary
+    - caller_name
+    - callback_number
+    - location
+    - emergency_type
+    - site_type
+    - report_type
+    - physical_address
+    - timestamp
+    - source_id
+    - alert_create_output
+  properties:
+    emergency_type:
+      type: string
+      format: text
+      title: Alarm Type
+    site_type:
+      type: string
+      format: text
+      title: Site Type
+    report_type:
+      type: string
+      format: hidden
+      title: Report Type
+    physical_address:
+      type: string
+      format: hidden
+      title: Location
+    call_summary:
+      type: string
+      format: text
+      title: Call Summary
+    caller_name:
+      type: string
+      format: text
+      title: Caller Name
+    callback_number:
+      type: string
+      format: phone-number
+      title: Callback Number
+    location:
+      type: object
+      format: shown
+      title: Location
+      properties:
+        street_1:
+          type: string
+          format: text
+          title: street_1
+        street_2:
+          type: string
+          format: text
+          title: street_2
+        city:
+          type: string
+          format: text
+          title: city
+        state:
+          type: string
+          format: text
+          title: state
+        zip_code:
+          type: string
+          format: text
+          title: zip_code
+        country:
+          type: string
+          format: text
+          title: country
+      propertiesOrder:
+        - street_1
+        - street_2
+        - city
+        - state
+        - zip_code
+        - country
+    timestamp:
+      type: number
+      format: hidden
+      title: Timestamp
+    source_id:
+      type: string
+      format: hidden
+      title: Source ID
+    alert_create_output:
+      type: object
+      format: hidden
+      title: alert_create_output
+extra_schemas: []
+states:
+  - name: CODE-1
+    action: CODE
+    inputs:
+      code: vars["timestamp"] = int(float(vars["__TIMESTAMP__"]) * 1000)
+    on_output:
+      __CODE_ERROR__: __STATE_END__
+    goto: CODE-2
+  - name: CODE-2
+    action: CODE
+    inputs:
+      code: vars["source_id"] = "nea-demo-" + str(int(float(vars["__TIMESTAMP__"])))
+    on_output:
+      __CODE_ERROR__: __STATE_END__
+    goto: CODE-3
+  - name: CODE-3
+    action: CODE
+    inputs:
+      code: |
+        key = vars.get("emergency_type", "") + "_" + vars.get("site_type", "")
+        if key == "BURGLARY_RESIDENTIAL": vars["report_type"] = "Residential Burglary"
+        elif key == "BURGLARY_COMMERCIAL": vars["report_type"] = "Commercial Burglary"
+        elif key == "FIRE_RESIDENTIAL": vars["report_type"] = "Residential Fire"
+        elif key == "FIRE_COMMERCIAL": vars["report_type"] = "Commercial Fire"
+        elif key == "MEDICAL_PERSONAL": vars["report_type"] = "Medical Emergency"
+        else: vars["report_type"] = "Other"
+        loc = vars.get("location", {})
+        parts = [loc.get("street_1", ""), loc.get("city", ""), loc.get("state", "")]
+        vars["physical_address"] = ", ".join(p for p in parts if p)
+    on_output:
+      __CODE_ERROR__: __STATE_END__
+    goto: ALERT_CREATE_CIVIC
+  - name: ALERT_CREATE_CIVIC
+    action: ALERT_CREATE
+    inputs:
+      source_can_edit: true
+      is_chat_enabled: false
+      is_media_enabled: false
+      description: ${report_type}
+      emergency_type: ${emergency_type}
+      service_provider_name: RapidSOS Voice AI
+      site_type: ${site_type}
+      authorized_entity: noc_csp
+      incident_time: ${timestamp}
+      civic_location: ${location}
+      provided_location: CIVIC
+      source_id: ${source_id}
+    store: alert_create_output
+    on_output:
+      'true': RELEASE_SUCCESS
+      'false': RELEASE_ERROR
+    goto: RELEASE_SUCCESS
+  - name: RELEASE_SUCCESS
+    action: RELEASE
+    inputs:
+      status_code: ${alert_create_output.response_status_code}
+      response: ${alert_create_output.response_json}
+    on_output: {}
+    goto: ALERT_UPDATE_STATUS
+  - name: RELEASE_ERROR
+    action: RELEASE
+    inputs:
+      status_code: 500
+      response: There was an error creating the alert.
+    on_output: {}
+    goto: __STATE_END__
+  - name: ALERT_UPDATE_STATUS
+    action: ALERT_UPDATE_STATUS
+    inputs:
+      alert_id: ${alert_create_output.response_json.alert_id}
+      status: DISPATCH_REQUESTED
+    on_output: {}
+    goto: ALERT_ADR
+  - name: ALERT_ADR
+    action: ALERT_ADR
+    inputs:
+      alert_id: ${alert_create_output.response_json.alert_id}
+      uri: alert://${source_id}
+      data_type: data.category.org.suffix
+    on_output: {}
+    goto: __STATE_END__

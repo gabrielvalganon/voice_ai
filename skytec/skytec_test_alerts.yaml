@@ -1,0 +1,321 @@
+type: callflow
+version: '1'
+name: skytec_alerts
+variables:
+  variables: {}
+vars_schema:
+  variables: dict_t
+  protocol:
+    __type__: dict_t
+    required: false
+    internal: true
+  protocol_name:
+    __type__: str_t
+    required: false
+    internal: true
+  slots:
+    __type__: dict_t
+    required: false
+  call_id:
+    __type__: str_t
+    required: false
+  call_kind:
+    __type__: str_t
+    required: false
+  caller_phone_number:
+    __type__: str_t
+    required: false
+  physical_address:
+    __type__: str_t
+    required: false
+    internal: true
+  alarm_type:
+    __type__: str_t
+    required: false
+    internal: true
+  site_type:
+    __type__: str_t
+    required: false
+    internal: true
+  current_time:
+    __type__: dict_t
+    required: false
+    internal: true
+  incident_time_ms:
+    __type__: number_t
+    required: false
+    internal: true
+  geocoded_location:
+    __type__: dict_t
+    required: false
+    internal: true
+  event:
+    __type__: dict_t
+    required: false
+    internal: true
+  alert_create_output:
+    __type__: dict_t
+    required: false
+    internal: true
+    private: true
+display_schema:
+  title: Skytec Alerts
+  $schema: http://json-schema.org/draft-07/schema#
+  type: object
+  propertiesOrder:
+    - call_id
+    - call_kind
+    - caller_phone_number
+    - slots
+    - variables
+    - protocol
+    - protocol_name
+    - physical_address
+    - alarm_type
+    - site_type
+    - current_time
+    - incident_time_ms
+    - geocoded_location
+    - event
+    - alert_create_output
+  properties:
+    call_id:
+      type: string
+      title: Voice AI Call ID
+      format: text
+    call_kind:
+      type: string
+      title: Call Source
+      format: text
+    caller_phone_number:
+      type: string
+      title: Caller Phone Number
+      format: phone-number
+    slots:
+      type: object
+      title: Reported Information
+      format: hidden
+    variables:
+      type: object
+      title: Raw Payload
+      format: hidden
+    protocol:
+      type: object
+      title: protocol
+      format: hidden
+    protocol_name:
+      type: string
+      title: protocol_name
+      format: hidden
+    physical_address:
+      type: string
+      title: physical_address
+      format: hidden
+    alarm_type:
+      type: string
+      title: alarm_type
+      format: hidden
+    site_type:
+      type: string
+      title: site_type
+      format: hidden
+    current_time:
+      type: object
+      title: current_time
+      format: hidden
+    incident_time_ms:
+      type: number
+      title: incident_time_ms
+      format: hidden
+    geocoded_location:
+      type: object
+      title: geocoded_location
+      format: hidden
+    event:
+      type: object
+      title: event
+      format: hidden
+    alert_create_output:
+      type: object
+      title: alert_create_output
+      format: hidden
+extra_schemas: []
+states:
+  - name: EXTRACT_PROTOCOL
+    action: INDEX
+    inputs:
+      variable: variables["protocols"]
+      index: 0
+    store: protocol
+    on_output: {}
+    goto: EXTRACT_SLOTS
+
+  - name: EXTRACT_SLOTS
+    action: SET
+    inputs:
+      protocol_name: ${protocol.name}
+      slots: ${protocol.slots}
+      call_id: ${variables.call_id}
+      call_kind: ${variables.call_kind}
+      caller_phone_number: ${variables.caller_phone_number}
+    on_output: {}
+    goto: SET_SLOTS
+
+  - name: SET_SLOTS
+    action: SET
+    inputs:
+      physical_address: ${slots.location_address}
+      alarm_type: ${slots.alarm_type}
+      site_type: ${slots.site_type}
+    on_output: {}
+    goto: GET_TIME
+
+  - name: GET_TIME
+    action: DATETIME
+    store: current_time
+    on_output: {}
+    goto: CALC_INCIDENT_TIME
+
+  - name: CALC_INCIDENT_TIME
+    action: CALC
+    inputs:
+      a: ${current_time.epoch}
+      operator: '*'
+      b: 1000
+    store: incident_time_ms
+    on_output: {}
+    goto: GEOCODING_1
+
+  - name: GEOCODING_1
+    action: GEOCODING
+    inputs:
+      address: ${slots.location_address}
+    store: geocoded_location
+    on_output:
+      'false': RELEASE_ERROR_GEO
+    goto: VALIDATE_STATE
+
+  - name: VALIDATE_STATE
+    action: IF
+    inputs:
+      a: ${geocoded_location.state}
+      operator: ==
+      b: PR
+    on_output:
+      'true': BUILD_EVENT
+      'false': RELEASE_ERROR_GEO
+    goto: RELEASE_ERROR_GEO
+
+  - name: RELEASE_ERROR_GEO
+    action: RELEASE
+    inputs:
+      status_code: 400
+      response: Geocoding failed or address is outside Puerto Rico
+    on_output: {}
+    goto: __STATE_END__
+
+  - name: BUILD_EVENT
+    action: SET
+    inputs:
+      event:
+        emergency_type: ${alarm_type}
+        site_type: ${site_type}
+        description: ${protocol_name}
+        source_id: ${call_id}
+        service_provider_name: RapidSOS Voice AI
+        incident_time: ${incident_time_ms}
+        location:
+          geodetic:
+            latitude: ${geocoded_location.latitude}
+            longitude: ${geocoded_location.longitude}
+            uncertainty: 50
+          civic:
+            street_1: ${geocoded_location.address}
+            city: ${geocoded_location.community}
+            state: ${geocoded_location.state}
+            country: ${geocoded_location.country}
+            zip_code: ${geocoded_location.postalcode}
+    on_output: {}
+    goto: CHECK_GEODETIC
+
+  - name: CHECK_GEODETIC
+    action: IF
+    inputs:
+      a: event.location.geodetic
+      operator: IS DEFINED
+    on_output:
+      'true': CREATE_BOTH
+      'false': CREATE_CIVIC
+    goto: CREATE_CIVIC
+
+  - name: CREATE_BOTH
+    action: ALERT_CREATE
+    inputs:
+      emergency_type: ${event.emergency_type}
+      site_type: ${event.site_type}
+      authorized_entity: noc_csp
+      incident_time: ${event.incident_time}
+      geodetic_location: ${event.location.geodetic}
+      civic_location: ${event.location.civic}
+      description: ${event.description}
+      service_provider_name: ${event.service_provider_name}
+      source_id: ${event.source_id}
+      source_can_edit: true
+      provided_location: BOTH
+    store: alert_create_output
+    on_output:
+      'true': RELEASE_SUCCESS
+      'false': RELEASE_ERROR
+    goto: RELEASE_SUCCESS
+
+  - name: CREATE_CIVIC
+    action: ALERT_CREATE
+    inputs:
+      emergency_type: ${event.emergency_type}
+      site_type: ${event.site_type}
+      authorized_entity: noc_csp
+      incident_time: ${event.incident_time}
+      civic_location: ${event.location.civic}
+      description: ${event.description}
+      service_provider_name: ${event.service_provider_name}
+      source_id: ${event.source_id}
+      source_can_edit: true
+      provided_location: CIVIC
+    store: alert_create_output
+    on_output:
+      'true': RELEASE_SUCCESS
+      'false': RELEASE_ERROR
+    goto: RELEASE_SUCCESS
+
+  - name: RELEASE_SUCCESS
+    action: RELEASE
+    inputs:
+      response: ${alert_create_output.response_json}
+      status_code: ${alert_create_output.response_status_code}
+    on_output: {}
+    goto: ALERT_UPDATE_STATUS
+
+  - name: RELEASE_ERROR
+    action: RELEASE
+    inputs:
+      status_code: 500
+      response: There was an error creating the alert
+    on_output: {}
+    goto: __STATE_END__
+
+  - name: ALERT_UPDATE_STATUS
+    action: ALERT_UPDATE_STATUS
+    inputs:
+      alert_id: ${alert_create_output.response_json.alert_id}
+      status: DISPATCH_REQUESTED
+    on_output: {}
+    goto: ALERT_ADR
+
+  - name: ALERT_ADR
+    action: ALERT_ADR
+    inputs:
+      alert_id: ${alert_create_output.response_json.alert_id}
+      uri: alert://${event.source_id}
+      data_type: data.category.org.suffix
+    on_output: {}
+    goto: __STATE_END__

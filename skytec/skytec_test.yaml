@@ -1,0 +1,164 @@
+type: callflow
+version: '1'
+name: skytec_test
+variables: {}
+
+vars_schema:
+  variables:
+    __type__: dict_t
+    required: false
+    internal: true
+  cached_auth:
+    __type__: str_t
+    required: false
+    internal: true
+    private: true
+  auth_response:
+    __type__: dict_t
+    required: false
+    internal: true
+    private: true
+  session_cookie:
+    __type__: str_t
+    required: false
+    internal: true
+    private: true
+  voip_response:
+    __type__: dict_t
+    required: false
+    internal: true
+
+display_schema:
+  title: skytec_test
+  $schema: http://json-schema.org/draft-07/schema#
+  type: object
+  propertiesOrder:
+    - variables
+    - cached_auth
+    - auth_response
+    - session_cookie
+    - voip_response
+  properties:
+    variables:
+      type: object
+      format: hidden
+      title: variables
+    cached_auth:
+      type: string
+      format: hidden
+      title: cached_auth
+    auth_response:
+      type: object
+      format: hidden
+      title: auth_response
+    session_cookie:
+      type: string
+      format: hidden
+      title: session_cookie
+    voip_response:
+      type: object
+      format: hidden
+      title: voip_response
+
+extra_schemas: []
+
+states:
+  - name: RETRIEVE-session-cookie
+    action: RETRIEVE
+    inputs:
+      key: skytec_session_cookie
+    store: cached_auth
+    on_output:
+      'false': HTTP-auth-skycad
+    goto: SET-cached-session-cookie
+
+  - name: SET-cached-session-cookie
+    action: SET
+    inputs:
+      session_cookie: ${cached_auth}
+    on_output: {}
+    goto: HTTP-submit-voip-data
+
+  - name: HTTP-auth-skycad
+    action: HTTP
+    inputs:
+      method: POST
+      url: https://api.skycadweb.com/api/v1/auth
+      headers:
+        Client-ID: 69efbfda4707fdc3897828fe
+        Client-Key: 69efbf7f65e9e191372440b8
+        Client-Name: RapidSOS
+    store: auth_response
+    on_output:
+      'false': RELEASE-AUTH-FAIL
+    goto: CODE-extract-session-cookie
+
+  - name: CODE-extract-session-cookie
+    action: CODE
+    inputs:
+      code: |-
+        auth_response = vars.get("auth_response", {})
+        headers = auth_response.get("response_headers", {})
+
+        raw_cookie = (
+            headers.get("Set-Cookie")
+            or headers.get("set-cookie")
+            or headers.get("SET-COOKIE")
+        )
+
+        if not raw_cookie:
+            raise Exception("No Set-Cookie returned from SkyCAD auth")
+
+        session_cookie = raw_cookie.split(";")[0]
+        vars["session_cookie"] = session_cookie
+    on_output:
+      __CODE_ERROR__: RELEASE-AUTH-FAIL
+    goto: STORE-session-cookie
+
+  - name: STORE-session-cookie
+    action: STORE
+    inputs:
+      method: UPDATE
+      key: skytec_session_cookie
+      data: ${session_cookie}
+      expiration: 1800
+    on_output: {}
+    goto: HTTP-submit-voip-data
+
+  - name: HTTP-submit-voip-data
+    action: HTTP
+    inputs:
+      method: POST
+      url: https://api.skycadweb.com/api/v1/rapidsos/voip
+      headers:
+        Content-Type: application/json
+        Cookie: ${session_cookie}
+      json: ${variables}
+    store: voip_response
+    on_output:
+      'false': RELEASE-VOIP-FAIL
+    goto: RELEASE-SUCCESS
+
+  - name: RELEASE-SUCCESS
+    action: RELEASE
+    inputs:
+      status_code: 200
+      response: ${voip_response}
+    on_output: {}
+    goto: __STATE_END__
+
+  - name: RELEASE-AUTH-FAIL
+    action: RELEASE
+    inputs:
+      status_code: 401
+      response: ${auth_response}
+    on_output: {}
+    goto: __STATE_END__
+
+  - name: RELEASE-VOIP-FAIL
+    action: RELEASE
+    inputs:
+      status_code: 500
+      response: ${voip_response}
+    on_output: {}
+    goto: __STATE_END__

@@ -1,0 +1,894 @@
+type: callflow
+version: '1'
+name: oakland_county_alarm_line
+
+# ============================================================
+# FIELD RELIABILITY NOTES
+# ============================================================
+# call_id:              System-generated, always accurate
+# protocol_name:        Constant per branching agent
+# caller_phone_number:  Unverified — caller ID, may be null for web calls
+# location_address:     Verbally confirmed by agent (readback required)
+# alarm_type:           Enumeration (BURGLARY/FIRE/HOLDUP/MEDICAL/OTHER)
+#                       Collected on REPORT path only
+# slots.*:              Caller-provided; each call_type collects different slots
+# UPDATE slots:         location_address, update_information,
+#                       update_operator_reference, update_closing
+# CANCEL slots:         location_address, cancel_reason,
+#                       cancel_operator_reference, cancel_closing
+# REPORT slots:         location_address, address_in_service_area, alarm_type,
+#                       location_name, city_township, activation_location,
+#                       alarm_company_name, alarm_company_phone,
+#                       operator_reference, further_information (optional),
+#                       keyholder_contacted
+# All three paths create a RapidSOS alert:
+#   REPORT  → emergency_type mapped from alarm_type (BURGLARY/FIRE/HOLDUP/MEDICAL/OTHER)
+#   UPDATE  → emergency_type: OTHER, description includes update details
+#   CANCEL  → emergency_type: OTHER, description includes cancel reason
+# ============================================================
+
+variables:
+  variables: {}
+  agency_state: MI
+vars_schema:
+  variables: dict_t
+  agency_state:
+    __type__: str_t
+    required: false
+    internal: true
+  protocol_name:
+    __type__: str_t
+    required: false
+  call_id:
+    __type__: str_t
+    required: false
+  call_kind:
+    __type__: str_t
+    required: false
+    internal: true
+  caller_phone_number:
+    __type__: str_t
+    required: false
+  slots:
+    __type__: dict_t
+    required: false
+    internal: true
+  transcript:
+    __type__: dict_t
+    required: false
+    internal: true
+  call_type:
+    __type__: str_t
+    required: false
+  event_description:
+    __type__: str_t
+    required: false
+    internal: true
+  # REPORT display fields
+  alarm_type:
+    __type__: str_t
+    required: false
+  voice_link:
+    __type__: str_t
+    required: false
+  location_name:
+    __type__: str_t
+    required: false
+  city_township:
+    __type__: str_t
+    required: false
+    internal: true
+  activation_location:
+    __type__: str_t
+    required: false
+  alarm_company_name:
+    __type__: str_t
+    required: false
+  alarm_company_phone:
+    __type__: str_t
+    required: false
+  operator_reference:
+    __type__: str_t
+    required: false
+  further_information:
+    __type__: str_t
+    required: false
+  call_summary:
+    __type__: str_t
+    required: false
+  # MEDICAL senior facility fields
+  patient_location:
+    __type__: str_t
+    required: false
+  # UPDATE display fields
+  update_information:
+    __type__: str_t
+    required: false
+  update_operator_reference:
+    __type__: str_t
+    required: false
+  # CANCEL display fields
+  cancel_reason:
+    __type__: str_t
+    required: false
+  cancel_operator_reference:
+    __type__: str_t
+    required: false
+  # Internal
+  incident_time_adr:
+    __type__: number_t
+    required: false
+    internal: true
+  service_provider:
+    __type__: str_t
+    required: false
+    internal: true
+  geocoded_location:
+    __type__: dict_t
+    required: false
+    internal: true
+  current_time:
+    __type__: dict_t
+    required: false
+    internal: true
+  event:
+    __type__: dict_t
+    required: false
+    internal: true
+  access_token:
+    __type__: dict_t
+    required: false
+    internal: true
+    private: true
+  alert_create_output:
+    __type__: dict_t
+    required: false
+    internal: true
+    private: true
+
+display_schema:
+  title: Oakland County Sheriff's Office - Alarm Line
+  $schema: http://json-schema.org/draft-07/schema#
+  type: object
+  propertiesOrder:
+    - protocol_name
+    - call_type
+    - alarm_type
+    - voice_link
+    - call_id
+    - caller_phone_number
+    - location_name
+    - activation_location
+    - alarm_company_name
+    - alarm_company_phone
+    - operator_reference
+    - further_information
+    - call_summary
+    - patient_location
+    - update_information
+    - update_operator_reference
+    - cancel_reason
+    - cancel_operator_reference
+    - slots
+    - transcript
+    - call_kind
+    - variables
+    - agency_state
+    - event_description
+    - city_township
+    - geocoded_location
+    - current_time
+    - event
+    - access_token
+    - alert_create_output
+    - incident_time_adr
+    - service_provider
+  properties:
+    protocol_name:
+      type: string
+      title: Report Type
+      format: text
+    call_type:
+      type: string
+      title: Call Type
+      format: text
+    alarm_type:
+      type: string
+      title: Alarm Type
+      format: text
+    voice_link:
+      type: string
+      title: Link to VAC
+      format: web-url
+    call_id:
+      type: string
+      title: Voice AI Call ID
+      format: text
+    caller_phone_number:
+      type: string
+      title: Caller Phone (ANI)
+      format: phone-number
+    location_name:
+      type: string
+      title: Business or Resident Name
+      format: text
+    activation_location:
+      type: string
+      title: Activation Location
+      format: text
+    alarm_company_name:
+      type: string
+      title: Alarm Company
+      format: text
+    alarm_company_phone:
+      type: string
+      title: Alarm Company Phone
+      format: phone-number
+    operator_reference:
+      type: string
+      title: Operator / Reference #
+      format: text
+    further_information:
+      type: string
+      title: Further Information
+      format: text
+    call_summary:
+      type: string
+      title: Call Summary
+      format: text
+    patient_location:
+      type: string
+      title: Patient Location in Facility
+      format: text
+    update_information:
+      type: string
+      title: Update Information
+      format: text
+    update_operator_reference:
+      type: string
+      title: Update Reference #
+      format: text
+    cancel_reason:
+      type: string
+      title: Cancel Reason
+      format: text
+    cancel_operator_reference:
+      type: string
+      title: Cancel Reference #
+      format: text
+    call_kind:
+      type: string
+      title: Call Source
+      format: hidden
+    slots:
+      type: object
+      title: Reported Information
+      format: hidden
+    transcript:
+      type: object
+      title: Call Transcript
+      format: hidden
+    variables:
+      type: object
+      title: Raw Payload
+      format: hidden
+    agency_state:
+      type: string
+      title: agency_state
+      format: hidden
+    event_description:
+      type: string
+      title: event_description
+      format: hidden
+    city_township:
+      type: string
+      title: city_township
+      format: hidden
+    geocoded_location:
+      type: object
+      title: geocoded_location
+      format: hidden
+    current_time:
+      type: object
+      title: current_time
+      format: hidden
+    event:
+      type: object
+      title: event
+      format: hidden
+    access_token:
+      type: object
+      title: access_token
+      format: hidden
+    alert_create_output:
+      type: object
+      title: alert_create_output
+      format: hidden
+    incident_time_adr:
+      type: number
+      title: incident_time_adr
+      format: hidden
+    service_provider:
+      type: string
+      title: service_provider
+      format: hidden
+
+extra_schemas: []
+states:
+
+  # ─────────────────────────────────────────────
+  # Phase 0: Extract Voice AI payload (v2.0.0 direct access)
+  # ─────────────────────────────────────────────
+
+  - name: EXTRACT_FIELDS
+    action: SET
+    inputs:
+      protocol_name: ${variables.protocols[0].name}
+      slots: ${variables.protocols[0].slots}
+      call_id: ${variables.call_id}
+      call_kind: ${variables.call_kind}
+      caller_phone_number: ${variables.caller_phone_number}
+      transcript: ${variables.transcript}
+      voice_link: https://sandbox.voice.rapidsos.com/call/${variables.call_id}
+    on_output: {}
+    goto: SET_CALL_TYPE
+
+  - name: SET_CALL_TYPE
+    action: SET
+    inputs:
+      call_type: ${slots.call_type}
+    on_output: {}
+    goto: CHECK_CALL_TYPE
+
+  # ─────────────────────────────────────────────
+  # Route by call type
+  # All three paths (REPORT/UPDATE/CANCEL) create an alert
+  # ─────────────────────────────────────────────
+
+  - name: CHECK_CALL_TYPE
+    action: IF
+    inputs:
+      a: ${call_type}
+      operator: '=='
+      b: REPORT
+    on_output:
+      'true': PREFLIGHT_ADDRESS
+      'false': CHECK_CALL_TYPE_UPDATE
+    goto: CHECK_CALL_TYPE_UPDATE
+
+  - name: CHECK_CALL_TYPE_UPDATE
+    action: IF
+    inputs:
+      a: ${call_type}
+      operator: '=='
+      b: UPDATE
+    on_output:
+      'true': SET_UPDATE_SLOTS
+      'false': SET_CANCEL_SLOTS
+    goto: SET_CANCEL_SLOTS
+
+  # ─────────────────────────────────────────────
+  # UPDATE path: extract slots + set alert description
+  # ─────────────────────────────────────────────
+
+  - name: SET_UPDATE_SLOTS
+    action: SET
+    inputs:
+      update_information: ${slots.update_information}
+      update_operator_reference: ${slots.update_operator_reference}
+      event_description: ${protocol_name} - Alarm Update
+    on_output: {}
+    goto: GET_TIME
+
+  # ─────────────────────────────────────────────
+  # CANCEL path: extract slots + set alert description
+  # ─────────────────────────────────────────────
+
+  - name: SET_CANCEL_SLOTS
+    action: SET
+    inputs:
+      cancel_reason: ${slots.cancel_reason}
+      cancel_operator_reference: ${slots.cancel_operator_reference}
+      event_description: ${protocol_name} - Alarm Cancellation
+    on_output: {}
+    goto: GET_TIME
+
+  # ─────────────────────────────────────────────
+  # REPORT path: preflight → extract slots → service area check
+  # ─────────────────────────────────────────────
+
+  - name: PREFLIGHT_ADDRESS
+    action: IF
+    inputs:
+      a: slots.location_address
+      operator: IS DEFINED
+    on_output:
+      'true': SET_REPORT_SLOTS
+      'false': RELEASE_ERROR_NO_ADDRESS
+    goto: RELEASE_ERROR_NO_ADDRESS
+
+  - name: RELEASE_ERROR_NO_ADDRESS
+    action: RELEASE
+    inputs:
+      status_code: 400
+      response: No location address was provided. Alert not created.
+    on_output: {}
+    goto: __STATE_END__
+
+  - name: SET_REPORT_SLOTS
+    action: SET
+    inputs:
+      alarm_type: ${slots.alarm_type}
+      location_name: ${slots.location_name}
+      city_township: ${slots.city_township}
+      activation_location: ${slots.activation_location}
+      alarm_company_name: ${slots.alarm_company_name}
+      alarm_company_phone: ${slots.alarm_company_phone}
+      operator_reference: ${slots.operator_reference}
+    on_output: {}
+    goto: CHECK_IS_MEDICAL_ALARM
+
+  # If MEDICAL → check if senior facility → extract patient location
+  - name: CHECK_IS_MEDICAL_ALARM
+    action: IF
+    inputs:
+      a: ${alarm_type}
+      operator: CONTAINS
+      b: MEDICAL
+    on_output:
+      'true': CHECK_IS_SENIOR_FACILITY
+      'false': CHECK_FURTHER_INFO
+    goto: CHECK_FURTHER_INFO
+
+  - name: CHECK_IS_SENIOR_FACILITY
+    action: IF
+    inputs:
+      a: slots.is_senior_facility
+      operator: IS DEFINED
+    on_output:
+      'true': CHECK_SENIOR_YES
+      'false': CHECK_FURTHER_INFO
+    goto: CHECK_FURTHER_INFO
+
+  - name: CHECK_SENIOR_YES
+    action: IF
+    inputs:
+      a: ${slots.is_senior_facility}
+      operator: '=='
+      b: 'YES'
+    on_output:
+      'true': CHECK_PATIENT_LOCATION
+      'false': CHECK_FURTHER_INFO
+    goto: CHECK_FURTHER_INFO
+
+  - name: CHECK_PATIENT_LOCATION
+    action: IF
+    inputs:
+      a: slots.patient_location
+      operator: IS DEFINED
+    on_output:
+      'true': SET_PATIENT_LOCATION
+      'false': CHECK_FURTHER_INFO
+    goto: CHECK_FURTHER_INFO
+
+  - name: SET_PATIENT_LOCATION
+    action: SET
+    inputs:
+      patient_location: ${slots.patient_location}
+    on_output: {}
+    goto: CHECK_FURTHER_INFO
+
+  # further_information is_required: false — guard before accessing
+  - name: CHECK_FURTHER_INFO
+    action: IF
+    inputs:
+      a: slots.further_information
+      operator: IS DEFINED
+    on_output:
+      'true': SET_FURTHER_INFO
+      'false': CHECK_SERVICE_AREA
+    goto: CHECK_SERVICE_AREA
+
+  - name: SET_FURTHER_INFO
+    action: SET
+    inputs:
+      further_information: ${slots.further_information}
+    on_output: {}
+    goto: CHECK_SERVICE_AREA
+
+  - name: CHECK_SERVICE_AREA
+    action: IF
+    inputs:
+      a: ${slots.address_in_service_area}
+      operator: '=='
+      b: 'NO'
+    on_output:
+      'true': RELEASE_NOT_IN_SERVICE_AREA
+      'false': SET_REPORT_DESCRIPTION
+    goto: SET_REPORT_DESCRIPTION
+
+  - name: RELEASE_NOT_IN_SERVICE_AREA
+    action: RELEASE
+    inputs:
+      status_code: 200
+      response: Address confirmed outside Oakland County service area. No alert created.
+    on_output: {}
+    goto: __STATE_END__
+
+  - name: SET_REPORT_DESCRIPTION
+    action: SET
+    inputs:
+      event_description: ${protocol_name} - ${alarm_type}
+    on_output: {}
+    goto: GET_TIME
+
+  # ─────────────────────────────────────────────
+  # Phase 1: Timestamp (shared by all three paths)
+  # ─────────────────────────────────────────────
+
+  - name: GET_TIME
+    action: DATETIME
+    store: current_time
+    on_output: {}
+    goto: CALC_INCIDENT_TIME
+
+  - name: CALC_INCIDENT_TIME
+    action: CALC
+    inputs:
+      a: ${current_time.epoch}
+      operator: '*'
+      b: 1000
+    store: incident_time_ms
+    on_output: {}
+    goto: CHECK_RUN_LLM
+
+  # LLM summary only runs for REPORT (not UPDATE/CANCEL)
+  - name: CHECK_RUN_LLM
+    action: IF
+    inputs:
+      a: ${call_type}
+      operator: '=='
+      b: REPORT
+    on_output:
+      'true': LLM_SUMMARY
+      'false': CHECK_HAS_ADDRESS
+    goto: CHECK_HAS_ADDRESS
+
+  # ─────────────────────────────────────────────
+  # AI call summary (REPORT only)
+  # ─────────────────────────────────────────────
+
+  - name: LLM_SUMMARY
+    action: LLM_CHAT_MESSAGE
+    inputs:
+      model: gpt-4o-mini
+      messages:
+        - temperature: 0.5
+          prompt: >-
+            Analyze the following transcript and produce a concise alarm incident
+            summary. Requirements: - Maximum 2 sentences - DO NOT mention the
+            caller's name, any phone number, address, alarm company name, or
+            operator reference number — these are captured in separate fields -
+            Focus on: alarm type, activation location, keyholder status, and any
+            other operationally relevant details - Write in a neutral,
+            dispatch-style prose format. Transcript: ${transcript}
+          system_message: >-
+            You are an emergency incident analyst generating concise summaries
+            for a sheriff's office alarm line. Your output must NEVER include the
+            caller's name, any phone number, any address, alarm company name, or
+            reference number. Summarize only the operational details: what type
+            of alarm, activation location, keyholder status, and any other
+            important incident information. Write in brief, neutral CAD-note style.
+    store: call_summary
+    on_output: {}
+    goto: EXTRACT_SUMMARY
+
+  - name: EXTRACT_SUMMARY
+    action: INDEX
+    inputs:
+      variable: call_summary
+      index: 0
+    store: call_summary
+    on_output: {}
+    goto: GEOCODE_ADDRESS
+
+  # ─────────────────────────────────────────────
+  # Phase 2: Geocoding (shared)
+  # UPDATE/CANCEL check address first (required but safety guard)
+  # REPORT arrives here from EXTRACT_SUMMARY (address guaranteed)
+  # ─────────────────────────────────────────────
+
+  - name: CHECK_HAS_ADDRESS
+    action: IF
+    inputs:
+      a: slots.location_address
+      operator: IS DEFINED
+    on_output:
+      'true': GEOCODE_ADDRESS
+      'false': BUILD_EVENT_STATE_ONLY
+    goto: BUILD_EVENT_STATE_ONLY
+
+  - name: GEOCODE_ADDRESS
+    action: GEOCODING
+    inputs:
+      address: ${slots.location_address}
+    store: geocoded_location
+    on_output:
+      'false': GEOCODE_WITH_STATE
+    goto: VALIDATE_STATE
+
+  - name: GEOCODE_WITH_STATE
+    action: EVAL
+    inputs:
+      value: ${slots.location_address}, ${agency_state}
+    store: address_with_state
+    on_output: {}
+    goto: GEOCODE_ADDRESS_RETRY
+
+  - name: GEOCODE_ADDRESS_RETRY
+    action: GEOCODING
+    inputs:
+      address: ${address_with_state}
+    store: geocoded_location
+    on_output:
+      'false': BUILD_EVENT_STATE_ONLY
+    goto: VALIDATE_FORCED_STATE
+
+  - name: VALIDATE_STATE
+    action: IF
+    inputs:
+      a: ${geocoded_location.state}
+      operator: '=='
+      b: ${agency_state}
+    on_output:
+      'true': BUILD_EVENT
+      'false': GEOCODE_WITH_STATE
+    goto: GEOCODE_WITH_STATE
+
+  - name: VALIDATE_FORCED_STATE
+    action: IF
+    inputs:
+      a: ${geocoded_location.state}
+      operator: '=='
+      b: ${agency_state}
+    on_output:
+      'true': BUILD_EVENT
+      'false': BUILD_EVENT_STATE_ONLY
+    goto: BUILD_EVENT_STATE_ONLY
+
+  # ─────────────────────────────────────────────
+  # Phase 3: Build event object (shared)
+  # description comes from event_description (set per call_type path)
+  # emergency_type default OTHER — overridden by alarm_type chain for REPORT
+  # ─────────────────────────────────────────────
+
+  - name: BUILD_EVENT
+    action: SET
+    inputs:
+      event:
+        emergency_type: OTHER
+        site_type: RESIDENTIAL
+        description: ${event_description}
+        source_id: ${call_id}
+        service_provider_name: RapidSOS Voice AI
+        incident_time: ${incident_time_ms}
+        location:
+          geodetic:
+            latitude: ${geocoded_location.latitude}
+            longitude: ${geocoded_location.longitude}
+            uncertainty: 50
+          civic:
+            street_1: ${geocoded_location.address}
+            city: ${geocoded_location.community}
+            state: ${geocoded_location.state}
+            country: ${geocoded_location.country}
+            zip_code: ${geocoded_location.postalcode}
+    on_output: {}
+    goto: SET_DERIVED_FIELDS
+
+  - name: BUILD_EVENT_STATE_ONLY
+    action: SET
+    inputs:
+      event:
+        emergency_type: OTHER
+        site_type: RESIDENTIAL
+        description: ${event_description}
+        source_id: ${call_id}
+        service_provider_name: RapidSOS Voice AI
+        incident_time: ${incident_time_ms}
+        location:
+          civic:
+            state: ${agency_state}
+            country: US
+    on_output: {}
+    goto: SET_DERIVED_FIELDS
+
+  - name: SET_DERIVED_FIELDS
+    action: SET
+    inputs:
+      incident_time_adr: ${incident_time_ms}
+      service_provider: RapidSOS Voice AI
+    on_output: {}
+    goto: CHECK_IS_REPORT_ALARM
+
+  # ─────────────────────────────────────────────
+  # Alarm type mapping — REPORT only
+  # UPDATE/CANCEL skip straight to CHECK_HAS_GEODETIC (stay OTHER)
+  # ─────────────────────────────────────────────
+
+  - name: CHECK_IS_REPORT_ALARM
+    action: IF
+    inputs:
+      a: ${call_type}
+      operator: '=='
+      b: REPORT
+    on_output:
+      'true': CHECK_BURGLARY
+      'false': CHECK_HAS_GEODETIC
+    goto: CHECK_HAS_GEODETIC
+
+  - name: CHECK_BURGLARY
+    action: IF
+    inputs:
+      a: ${alarm_type}
+      operator: CONTAINS
+      b: BURGLARY
+    on_output:
+      'true': SET_BURGLARY
+      'false': CHECK_FIRE
+    goto: CHECK_FIRE
+
+  - name: SET_BURGLARY
+    action: SET
+    inputs:
+      event.emergency_type: BURGLARY
+      event.site_type: RESIDENTIAL
+    on_output: {}
+    goto: CHECK_HAS_GEODETIC
+
+  - name: CHECK_FIRE
+    action: IF
+    inputs:
+      a: ${alarm_type}
+      operator: CONTAINS
+      b: FIRE
+    on_output:
+      'true': SET_FIRE
+      'false': CHECK_HOLDUP
+    goto: CHECK_HOLDUP
+
+  - name: SET_FIRE
+    action: SET
+    inputs:
+      event.emergency_type: FIRE
+      event.site_type: COMMERCIAL
+    on_output: {}
+    goto: CHECK_HAS_GEODETIC
+
+  - name: CHECK_HOLDUP
+    action: IF
+    inputs:
+      a: ${alarm_type}
+      operator: CONTAINS
+      b: HOLDUP
+    on_output:
+      'true': SET_HOLDUP
+      'false': CHECK_MEDICAL
+    goto: CHECK_MEDICAL
+
+  - name: SET_HOLDUP
+    action: SET
+    inputs:
+      event.emergency_type: HOLDUP
+      event.site_type: COMMERCIAL
+    on_output: {}
+    goto: CHECK_HAS_GEODETIC
+
+  - name: CHECK_MEDICAL
+    action: IF
+    inputs:
+      a: ${alarm_type}
+      operator: CONTAINS
+      b: MEDICAL
+    on_output:
+      'true': SET_MEDICAL
+      'false': CHECK_HAS_GEODETIC
+    goto: CHECK_HAS_GEODETIC
+
+  - name: SET_MEDICAL
+    action: SET
+    inputs:
+      event.emergency_type: MEDICAL
+      event.site_type: RESIDENTIAL
+    on_output: {}
+    goto: CHECK_HAS_GEODETIC
+
+  # ─────────────────────────────────────────────
+  # Phase 4: Create alert (shared)
+  # ─────────────────────────────────────────────
+
+  - name: CHECK_HAS_GEODETIC
+    action: IF
+    inputs:
+      a: event.location.geodetic
+      operator: IS DEFINED
+    on_output:
+      'true': ALERT_CREATE_BOTH
+      'false': ALERT_CREATE_CIVIC_ONLY
+    goto: ALERT_CREATE_CIVIC_ONLY
+
+  - name: ALERT_CREATE_BOTH
+    action: ALERT_CREATE
+    inputs:
+      emergency_type: ${event.emergency_type}
+      site_type: ${event.site_type}
+      authorized_entity: noc_csp
+      incident_time: ${event.incident_time}
+      geodetic_location: ${event.location.geodetic}
+      civic_location: ${event.location.civic}
+      description: ${event.description}
+      service_provider_name: ${event.service_provider_name}
+      source_id: ${event.source_id}
+      source_can_edit: true
+      provided_location: BOTH
+    store: alert_create_output
+    on_output:
+      'true': RELEASE_SUCCESS
+      'false': RELEASE_ERROR
+    goto: RELEASE_SUCCESS
+
+  - name: ALERT_CREATE_CIVIC_ONLY
+    action: ALERT_CREATE
+    inputs:
+      emergency_type: ${event.emergency_type}
+      site_type: ${event.site_type}
+      authorized_entity: noc_csp
+      incident_time: ${event.incident_time}
+      civic_location: ${event.location.civic}
+      description: ${event.description}
+      service_provider_name: ${event.service_provider_name}
+      source_id: ${event.source_id}
+      source_can_edit: true
+      provided_location: CIVIC
+    store: alert_create_output
+    on_output:
+      'true': RELEASE_SUCCESS
+      'false': RELEASE_ERROR
+    goto: RELEASE_SUCCESS
+
+  - name: RELEASE_ERROR
+    action: RELEASE
+    inputs:
+      status_code: 500
+      response: There was an error creating the alert.
+    on_output: {}
+    goto: __STATE_END__
+
+  - name: RELEASE_SUCCESS
+    action: RELEASE
+    inputs:
+      status_code: ${alert_create_output.response_status_code}
+      response: ${alert_create_output.response_json}
+    on_output: {}
+    goto: ALERT_UPDATE_STATUS
+
+  # ─────────────────────────────────────────────
+  # Phase 5: Post-create (shared)
+  # ─────────────────────────────────────────────
+
+  - name: ALERT_UPDATE_STATUS
+    action: ALERT_UPDATE_STATUS
+    inputs:
+      alert_id: ${alert_create_output.response_json.alert_id}
+      status: DISPATCH_REQUESTED
+    on_output: {}
+    goto: ALERT_ADR
+
+  - name: ALERT_ADR
+    action: ALERT_ADR
+    inputs:
+      alert_id: ${alert_create_output.response_json.alert_id}
+      uri: alert://${event.source_id}
+      data_type: data.category.org.suffix
+    on_output: {}
+    goto: __STATE_END__

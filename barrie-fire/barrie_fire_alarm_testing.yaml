@@ -1,0 +1,428 @@
+type: callflow
+version: '1'
+name: barrie_fire_alarm_testing
+variables:
+  variables: {}
+vars_schema:
+  variables:
+    __type__: dict_t
+    required: false
+    internal: true
+  protocol:
+    __type__: dict_t
+    required: false
+    internal: true
+  protocol_name:
+    __type__: str_t
+    required: false
+  slots:
+    __type__: dict_t
+    required: false
+    internal: true
+  call_id:
+    __type__: str_t
+    required: false
+  call_kind:
+    __type__: str_t
+    required: false
+    internal: true
+  caller_phone_number:
+    __type__: str_t
+    required: false
+    internal: true
+  transcript:
+    __type__: dict_t
+    required: false
+    internal: true
+  voice_link:
+    __type__: str_t
+    required: false
+  physical_address:
+    __type__: str_t
+    required: false
+    internal: true
+  call_summary:
+    __type__: str_t
+    required: false
+  callback_number:
+    __type__: str_t
+    required: false
+  testing_completion_time:
+    __type__: str_t
+    required: false
+  address_with_state:
+    __type__: str_t
+    required: false
+    internal: true
+  address_forced_state:
+    __type__: str_t
+    required: false
+    internal: true
+  current_time:
+    __type__: dict_t
+    required: false
+    internal: true
+  incident_time_ms:
+    __type__: number_t
+    required: false
+    internal: true
+  geocoded_location:
+    __type__: dict_t
+    required: false
+    internal: true
+  event:
+    __type__: dict_t
+    required: false
+    internal: true
+  alert_create_output:
+    __type__: dict_t
+    required: false
+    internal: true
+    private: true
+display_schema:
+  title: Barrie Fire Alarm Testing
+  $schema: http://json-schema.org/draft-07/schema#
+  type: object
+  propertiesOrder:
+    - protocol_name
+    - voice_link
+    - call_id
+    - caller_phone_number
+    - call_summary
+    - callback_number
+    - testing_completion_time
+    - physical_address
+    - variables
+    - protocol
+    - slots
+    - transcript
+    - current_time
+    - incident_time_ms
+    - address_with_state
+    - address_forced_state
+    - geocoded_location
+    - event
+    - alert_create_output
+    - call_kind
+  properties:
+    protocol_name:
+      type: string
+      title: Report Type
+      format: text
+    voice_link:
+      type: string
+      title: Link to VAC
+      format: web-url
+    call_id:
+      type: string
+      title: Voice AI Call ID
+      format: text
+    call_kind:
+      type: string
+      title: Call Source
+      format: hidden
+    caller_phone_number:
+      type: string
+      title: Caller Phone Number
+      format: hidden
+    call_summary:
+      type: string
+      title: Call Summary
+      format: text
+    callback_number:
+      type: string
+      title: Callback Number
+      format: phone-number
+    testing_completion_time:
+      type: string
+      title: Testing Until
+      format: text
+    physical_address:
+      type: string
+      title: Location
+      format: hidden
+    protocol:
+      type: object
+      title: protocol
+      format: hidden
+    slots:
+      type: object
+      title: slots
+      format: hidden
+    transcript:
+      type: object
+      title: transcript
+      format: hidden
+    current_time:
+      type: object
+      title: current_time
+      format: hidden
+    incident_time_ms:
+      type: number
+      title: incident_time_ms
+      format: hidden
+    address_with_state:
+      type: string
+      title: address_with_state
+      format: hidden
+    address_forced_state:
+      type: string
+      title: address_forced_state
+      format: hidden
+    geocoded_location:
+      type: object
+      title: geocoded_location
+      format: hidden
+    event:
+      type: object
+      title: event
+      format: hidden
+    variables:
+      type: object
+      title: variables
+      format: hidden
+    alert_create_output:
+      type: object
+      title: alert_create_output
+      format: hidden
+extra_schemas: []
+states:
+  - name: EXTRACT_PROTOCOL
+    action: INDEX
+    inputs:
+      variable: variables["protocols"]
+      index: 0
+    store: protocol
+    on_output: {}
+    goto: EXTRACT_SLOTS
+  - name: EXTRACT_SLOTS
+    action: SET
+    inputs:
+      protocol_name: ${protocol.name}
+      slots: ${protocol.slots}
+      call_id: ${variables.call_id}
+      call_kind: ${variables.call_kind}
+      caller_phone_number: ${variables.caller_phone_number}
+      transcript: ${variables.transcript}
+      voice_link: https://sandbox.voice.rapidsos.com/call/${variables.call_id}
+    on_output: {}
+    goto: SET_SLOTS
+  - name: SET_SLOTS
+    action: SET
+    inputs:
+      physical_address: ${slots.location_address}
+      callback_number: ${slots.callback_number}
+      testing_completion_time: ${slots.testing_completion_time}
+    on_output: {}
+    goto: CHECK_CALL_TYPE
+  - name: CHECK_CALL_TYPE
+    action: IF
+    inputs:
+      a: ${slots.call_type}
+      operator: '=='
+      b: FIRE_ALARM_TESTING
+    on_output:
+      'true': SET_NAME_TESTING
+      'false': RELEASE_NOT_APPLICABLE
+    goto: RELEASE_NOT_APPLICABLE
+  - name: SET_NAME_TESTING
+    action: SET
+    inputs:
+      protocol_name: Fire Alarm Testing
+    on_output: {}
+    goto: GET_TIME
+  - name: GET_TIME
+    action: DATETIME
+    store: current_time
+    on_output: {}
+    goto: CALC_INCIDENT_TIME
+  - name: CALC_INCIDENT_TIME
+    action: CALC
+    inputs:
+      a: ${current_time.epoch}
+      operator: '*'
+      b: 1000
+    store: incident_time_ms
+    on_output: {}
+    goto: LLM_SUMMARY
+  - name: LLM_SUMMARY
+    action: LLM_CHAT_MESSAGE
+    inputs:
+      model: gpt-4o-mini
+      messages:
+        - temperature: 0.5
+          prompt: >-
+            Analyze the following transcript and produce a concise fire alarm
+            testing call summary. Requirements: - Maximum 2 sentences - DO NOT
+            mention the address, location, caller name, phone number, or testing
+            completion time (that is captured separately) - Focus only on
+            details NOT captured in other fields: the fire agency if explicitly
+            stated, any additional testing locations if mentioned, and any other
+            relevant operational notes from the call - If no such details exist,
+            write a single sentence describing the nature of the call only -
+            Omit any field that is unknown, not stated, or has no value - Write
+            in a neutral, dispatch-style prose format, not key-value pairs.
+            Transcript: ${transcript}
+          system_message: >-
+            You are a call analyst generating concise summaries for dispatch
+            systems. Only include details that add value beyond what is already
+            captured: fire agency (if stated), additional testing locations (if
+            any), and relevant operational notes. NEVER include name, phone,
+            address, location, or testing completion time. Write in brief
+            CAD-style prose. Omit anything unknown or not mentioned.
+    store: call_summary
+    on_output: {}
+    goto: EXTRACT_SUMMARY
+  - name: EXTRACT_SUMMARY
+    action: INDEX
+    inputs:
+      variable: call_summary
+      index: 0
+    store: call_summary
+    on_output: {}
+    goto: GEOCODE_ADDRESS
+  - name: GEOCODE_ADDRESS
+    action: GEOCODING
+    inputs:
+      address: ${physical_address}
+    store: geocoded_location
+    on_output:
+      'false': GEOCODE_WITH_STATE
+    goto: VALIDATE_STATE
+  - name: GEOCODE_WITH_STATE
+    action: EVAL
+    inputs:
+      value: ${physical_address}, ON
+    store: address_with_state
+    on_output: {}
+    goto: GEOCODE_ADDRESS_RETRY
+  - name: GEOCODE_ADDRESS_RETRY
+    action: GEOCODING
+    inputs:
+      address: ${address_with_state}
+    store: geocoded_location
+    on_output:
+      'false': RELEASE_ERROR_GEO
+    goto: VALIDATE_FORCED_STATE
+  - name: VALIDATE_STATE
+    action: IF
+    inputs:
+      a: ${geocoded_location.state}
+      operator: '=='
+      b: ON
+    on_output:
+      'true': BUILD_EVENT
+      'false': GEOCODE_STATE_MISMATCH
+    goto: GEOCODE_STATE_MISMATCH
+  - name: GEOCODE_STATE_MISMATCH
+    action: EVAL
+    inputs:
+      value: ${physical_address}, ON
+    store: address_forced_state
+    on_output: {}
+    goto: GEOCODE_FORCED_STATE
+  - name: GEOCODE_FORCED_STATE
+    action: GEOCODING
+    inputs:
+      address: ${address_forced_state}
+    store: geocoded_location
+    on_output:
+      'false': RELEASE_ERROR_GEO
+    goto: VALIDATE_FORCED_STATE
+  - name: VALIDATE_FORCED_STATE
+    action: IF
+    inputs:
+      a: ${geocoded_location.state}
+      operator: '=='
+      b: ON
+    on_output:
+      'true': BUILD_EVENT
+      'false': RELEASE_ERROR_STATE
+    goto: RELEASE_ERROR_STATE
+  - name: BUILD_EVENT
+    action: SET
+    inputs:
+      event:
+        emergency_type: FIRE
+        site_type: COMMERCIAL
+        description: ${protocol_name}
+        source_id: ${call_id}
+        service_provider_name: RapidSOS Voice AI
+        incident_time: ${incident_time_ms}
+        location:
+          civic:
+            street_1: ${geocoded_location.address}
+            city: ${geocoded_location.community}
+            state: ${geocoded_location.state}
+            country: ${geocoded_location.country}
+            zip_code: ${geocoded_location.postalcode}
+    on_output: {}
+    goto: ALERT_CREATE
+  - name: ALERT_CREATE
+    action: ALERT_CREATE
+    inputs:
+      emergency_type: ${event.emergency_type}
+      site_type: ${event.site_type}
+      authorized_entity: noc_csp
+      incident_time: ${event.incident_time}
+      civic_location: ${event.location.civic}
+      description: ${event.description}
+      service_provider_name: ${event.service_provider_name}
+      source_id: ${event.source_id}
+      source_can_edit: true
+      provided_location: CIVIC
+    store: alert_create_output
+    on_output:
+      'true': RELEASE_SUCCESS
+      'false': RELEASE_ERROR
+    goto: RELEASE_SUCCESS
+  - name: RELEASE_SUCCESS
+    action: RELEASE
+    inputs:
+      status_code: 200
+      response: ${alert_create_output.response_json}
+    on_output: {}
+    goto: ALERT_UPDATE_STATUS
+  - name: RELEASE_ERROR
+    action: RELEASE
+    inputs:
+      status_code: 500
+      response: There was an error creating the alert.
+    on_output: {}
+    goto: __STATE_END__
+  - name: RELEASE_ERROR_GEO
+    action: RELEASE
+    inputs:
+      status_code: 400
+      response: Address could not be geocoded. Please verify the address and try again.
+    on_output: {}
+    goto: __STATE_END__
+  - name: RELEASE_ERROR_STATE
+    action: RELEASE
+    inputs:
+      status_code: 400
+      response: Address is outside Ontario. Only calls within Ontario, Canada are accepted.
+    on_output: {}
+    goto: __STATE_END__
+  - name: ALERT_UPDATE_STATUS
+    action: ALERT_UPDATE_STATUS
+    inputs:
+      alert_id: ${alert_create_output.response_json.alert_id}
+      status: DISPATCH_REQUESTED
+    on_output: {}
+    goto: ALERT_ADR
+  - name: ALERT_ADR
+    action: ALERT_ADR
+    inputs:
+      alert_id: ${alert_create_output.response_json.alert_id}
+      uri: alert://${event.source_id}
+      data_type: data.category.org.suffix
+    on_output: {}
+    goto: __STATE_END__
+  - name: RELEASE_NOT_APPLICABLE
+    action: RELEASE
+    inputs:
+      response:
+        body: call type not applicable for alert creation
+    on_output: {}
+    goto: __STATE_END__

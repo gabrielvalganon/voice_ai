@@ -1,0 +1,494 @@
+type: callflow
+version: '1'
+name: nea_integration
+variables:
+  emergency_type: ''
+  site_type: ''
+  call_summary: ''
+  caller_name: ''
+  alarm_company_name: ''
+  operator_reference: ''
+  activation_location: ''
+  location:
+    street_1: ''
+    street_2: ''
+    city: ''
+    state: ''
+    zip_code: ''
+    country: ''
+  geodetic_location:
+    latitude: ''
+    longitude: ''
+    uncertainty: ''
+    altitude: ''
+vars_schema:
+  emergency_type:
+    __type__: str_t
+    values:
+      - BURGLARY
+      - FIRE
+      - MEDICAL
+      - OTHER
+  site_type:
+    __type__: str_t
+    values:
+      - RESIDENTIAL
+      - COMMERCIAL
+      - PERSONAL
+  call_summary:
+    __type__: str_t
+    required: false
+  caller_name:
+    __type__: str_t
+    required: false
+  callback_number:
+    __type__: phone_t
+    required: false
+  alarm_company_name:
+    __type__: str_t
+    required: false
+  alarm_company_phone:
+    __type__: phone_t
+    required: false
+  operator_reference:
+    __type__: str_t
+    required: false
+  activation_location:
+    __type__: str_t
+    required: false
+  voice_link:
+    __type__: str_t
+    required: false
+    internal: true
+  location:
+    street_1:
+      __type__: str_t
+      required: false
+    street_2:
+      __type__: str_t
+      required: false
+    city:
+      __type__: str_t
+      required: false
+    state:
+      __type__: str_t
+      required: false
+    zip_code:
+      __type__: str_t
+      required: false
+    country:
+      __type__: str_t
+      required: false
+  geodetic_location:
+    latitude:
+      __type__: str_t
+    longitude:
+      __type__: str_t
+    uncertainty:
+      __type__: str_t
+      required: false
+    altitude:
+      __type__: str_t
+      required: false
+  report_type:
+    __type__: str_t
+    required: false
+    internal: true
+  current_time:
+    __type__: dict_t
+    required: false
+    internal: true
+  timestamp:
+    __type__: number_t
+    required: false
+    internal: true
+  source_id:
+    __type__: str_t
+    required: false
+    internal: true
+  alert_create_output:
+    __type__: dict_t
+    required: false
+    internal: true
+    private: true
+display_schema:
+  title: NEA Demo
+  $schema: http://json-schema.org/draft-07/schema#
+  type: object
+  propertiesOrder:
+    - voice_link
+    - caller_name
+    - callback_number
+    - alarm_company_name
+    - alarm_company_phone
+    - operator_reference
+    - activation_location
+    - call_summary
+    - emergency_type
+    - site_type
+    - location
+    - geodetic_location
+    - report_type
+    - timestamp
+    - source_id
+    - alert_create_output
+  properties:
+    emergency_type:
+      type: string
+      format: hidden
+      title: Emergency Type
+    site_type:
+      type: string
+      format: hidden
+      title: Site Type
+    call_summary:
+      type: string
+      format: text
+      title: Call Summary
+    caller_name:
+      type: string
+      format: text
+      title: Caller Name
+    callback_number:
+      type: string
+      format: phone-number
+      title: Callback Number
+    alarm_company_name:
+      type: string
+      format: text
+      title: Alarm Company Name
+    alarm_company_phone:
+      type: string
+      format: phone-number
+      title: Alarm Company Phone
+    operator_reference:
+      type: string
+      format: text
+      title: Operator Reference
+    activation_location:
+      type: string
+      format: text
+      title: Activation Location
+    voice_link:
+      type: string
+      format: web-url
+      title: Voice AI Call Link
+    location:
+      type: object
+      format: hidden
+      title: Civic
+      properties:
+        street_1:
+          type: string
+          format: text
+          title: Street 1
+        street_2:
+          type: string
+          format: text
+          title: Street 2
+        city:
+          type: string
+          format: text
+          title: City
+        state:
+          type: string
+          format: text
+          title: State
+        zip_code:
+          type: string
+          format: text
+          title: Zip Code
+        country:
+          type: string
+          format: text
+          title: Country
+      propertiesOrder:
+        - street_1
+        - street_2
+        - city
+        - state
+        - zip_code
+        - country
+    geodetic_location:
+      type: object
+      format: hidden
+      title: Geodetic
+      properties:
+        latitude:
+          type: string
+          format: text
+          title: Latitude
+        longitude:
+          type: string
+          format: text
+          title: Longitude
+        uncertainty:
+          type: string
+          format: text
+          title: Uncertainty
+        altitude:
+          type: string
+          format: text
+          title: Altitude
+      propertiesOrder:
+        - latitude
+        - longitude
+        - uncertainty
+        - altitude
+    report_type:
+      type: string
+      format: hidden
+      title: Report Type
+    timestamp:
+      type: number
+      format: hidden
+      title: Timestamp
+    source_id:
+      type: string
+      format: hidden
+      title: Source ID
+    alert_create_output:
+      type: object
+      format: hidden
+      title: alert_create_output
+extra_schemas: []
+states:
+  # ── Time & source_id ──────────────────────────────────────────────────────
+  - name: GET_TIME
+    action: DATETIME
+    store: current_time
+    on_output: {}
+    goto: CALC_TIMESTAMP
+
+  - name: CALC_TIMESTAMP
+    action: CALC
+    inputs:
+      a: ${current_time.epoch}
+      operator: '*'
+      b: 1000
+    store: timestamp
+    on_output: {}
+    goto: BUILD_SOURCE_ID
+
+  - name: BUILD_SOURCE_ID
+    action: EVAL
+    inputs:
+      value: nea-demo-${current_time.epoch}
+    store: source_id
+    on_output: {}
+    goto: BUILD_VOICE_LINK
+
+  - name: BUILD_VOICE_LINK
+    action: EVAL
+    inputs:
+      value: https://sandbox.voice.rapidsos.com/call/${source_id}
+    store: voice_link
+    on_output: {}
+    goto: SET_DEFAULT_REPORT_TYPE
+
+  # ── Report type derivation (replaces CODE block) ──────────────────────────
+  - name: SET_DEFAULT_REPORT_TYPE
+    action: SET
+    inputs:
+      report_type: Other
+    on_output: {}
+    goto: CHECK_IS_BURGLARY
+
+  - name: CHECK_IS_BURGLARY
+    action: IF
+    inputs:
+      a: ${emergency_type}
+      operator: '=='
+      b: BURGLARY
+    on_output:
+      'true': CHECK_BURGLARY_SITE
+      'false': CHECK_IS_FIRE
+    goto: CHECK_IS_FIRE
+
+  - name: CHECK_BURGLARY_SITE
+    action: IF
+    inputs:
+      a: ${site_type}
+      operator: '=='
+      b: RESIDENTIAL
+    on_output:
+      'true': SET_RESIDENTIAL_BURGLARY
+      'false': CHECK_BURGLARY_COMMERCIAL
+    goto: CHECK_BURGLARY_COMMERCIAL
+
+  - name: CHECK_BURGLARY_COMMERCIAL
+    action: IF
+    inputs:
+      a: ${site_type}
+      operator: '=='
+      b: COMMERCIAL
+    on_output:
+      'true': SET_COMMERCIAL_BURGLARY
+      'false': ALERT_CREATE_CIVIC
+    goto: ALERT_CREATE_CIVIC
+
+  - name: SET_RESIDENTIAL_BURGLARY
+    action: SET
+    inputs:
+      report_type: Residential Burglary
+    on_output: {}
+    goto: ALERT_CREATE_CIVIC
+
+  - name: SET_COMMERCIAL_BURGLARY
+    action: SET
+    inputs:
+      report_type: Commercial Burglary
+    on_output: {}
+    goto: ALERT_CREATE_CIVIC
+
+  - name: CHECK_IS_FIRE
+    action: IF
+    inputs:
+      a: ${emergency_type}
+      operator: '=='
+      b: FIRE
+    on_output:
+      'true': CHECK_FIRE_SITE
+      'false': CHECK_IS_MEDICAL
+    goto: CHECK_IS_MEDICAL
+
+  - name: CHECK_FIRE_SITE
+    action: IF
+    inputs:
+      a: ${site_type}
+      operator: '=='
+      b: RESIDENTIAL
+    on_output:
+      'true': SET_RESIDENTIAL_FIRE
+      'false': CHECK_FIRE_COMMERCIAL
+    goto: CHECK_FIRE_COMMERCIAL
+
+  - name: CHECK_FIRE_COMMERCIAL
+    action: IF
+    inputs:
+      a: ${site_type}
+      operator: '=='
+      b: COMMERCIAL
+    on_output:
+      'true': SET_COMMERCIAL_FIRE
+      'false': ALERT_CREATE_CIVIC
+    goto: ALERT_CREATE_CIVIC
+
+  - name: SET_RESIDENTIAL_FIRE
+    action: SET
+    inputs:
+      report_type: Residential Fire
+    on_output: {}
+    goto: ALERT_CREATE_CIVIC
+
+  - name: SET_COMMERCIAL_FIRE
+    action: SET
+    inputs:
+      report_type: Commercial Fire
+    on_output: {}
+    goto: ALERT_CREATE_CIVIC
+
+  - name: CHECK_IS_MEDICAL
+    action: IF
+    inputs:
+      a: ${emergency_type}
+      operator: '=='
+      b: MEDICAL
+    on_output:
+      'true': SET_MEDICAL
+      'false': ALERT_CREATE_CIVIC
+    goto: ALERT_CREATE_CIVIC
+
+  - name: SET_MEDICAL
+    action: SET
+    inputs:
+      report_type: Medical Emergency
+    on_output: {}
+    goto: ALERT_CREATE_CIVIC
+
+  # ── Alert creation ─────────────────────────────────────────────────────────
+  - name: ALERT_CREATE_CIVIC
+    action: ALERT_CREATE
+    inputs:
+      source_can_edit: true
+      is_chat_enabled: false
+      is_media_enabled: false
+      description: ${report_type}
+      emergency_type: ${emergency_type}
+      service_provider_name: RapidSOS Voice AI
+      site_type: ${site_type}
+      authorized_entity: noc_csp
+      incident_time: ${timestamp}
+      civic_location: ${location}
+      provided_location: CIVIC
+      source_id: ${source_id}
+    store: alert_create_output
+    on_output:
+      'true': RELEASE_SUCCESS
+      'false': IF_GEODETIC
+    goto: RELEASE_SUCCESS
+
+  - name: IF_GEODETIC
+    action: IF
+    inputs:
+      a: geodetic_location.latitude
+      operator: IS DEFINED
+    on_output:
+      'true': ALERT_CREATE_GEODETIC
+      'false': RELEASE_ERROR
+    goto: RELEASE_ERROR
+
+  - name: ALERT_CREATE_GEODETIC
+    action: ALERT_CREATE
+    inputs:
+      source_can_edit: true
+      is_chat_enabled: false
+      is_media_enabled: false
+      description: ${report_type}
+      emergency_type: ${emergency_type}
+      service_provider_name: RapidSOS Voice AI
+      site_type: ${site_type}
+      authorized_entity: noc_csp
+      incident_time: ${timestamp}
+      geodetic_location: ${geodetic_location}
+      provided_location: GEODETIC
+      source_id: ${source_id}
+    store: alert_create_output
+    on_output:
+      'true': RELEASE_SUCCESS
+      'false': RELEASE_ERROR
+    goto: RELEASE_SUCCESS
+
+  # ── Release & post-alert ───────────────────────────────────────────────────
+  - name: RELEASE_SUCCESS
+    action: RELEASE
+    inputs:
+      status_code: ${alert_create_output.response_status_code}
+      response: ${alert_create_output.response_json}
+    on_output: {}
+    goto: ALERT_UPDATE_STATUS
+
+  - name: RELEASE_ERROR
+    action: RELEASE
+    inputs:
+      status_code: 500
+      response: There was an error creating the alert.
+    on_output: {}
+    goto: __STATE_END__
+
+  - name: ALERT_UPDATE_STATUS
+    action: ALERT_UPDATE_STATUS
+    inputs:
+      alert_id: ${alert_create_output.response_json.alert_id}
+      status: DISPATCH_REQUESTED
+    on_output: {}
+    goto: ALERT_ADR
+
+  - name: ALERT_ADR
+    action: ALERT_ADR
+    inputs:
+      alert_id: ${alert_create_output.response_json.alert_id}
+      uri: alert://${alert_create_output.response_json.alert_id}
+      data_type: data.category.org.suffix
+    on_output: {}
+    goto: __STATE_END__

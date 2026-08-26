@@ -1,0 +1,581 @@
+type: callflow
+version: '1'
+name: nea_demo
+variables:
+  variables: {}
+vars_schema:
+  variables:
+    __type__: dict_t
+    required: false
+    internal: true
+  protocol:
+    __type__: dict_t
+    required: false
+    internal: true
+  protocol_name:
+    __type__: str_t
+    required: false
+  slots:
+    __type__: dict_t
+    required: false
+    internal: true
+  call_id:
+    __type__: str_t
+    required: false
+  call_kind:
+    __type__: str_t
+    required: false
+    internal: true
+  caller_phone_number:
+    __type__: str_t
+    required: false
+  transcript:
+    __type__: dict_t
+    required: false
+    internal: true
+  voice_link:
+    __type__: str_t
+    required: false
+  physical_address:
+    __type__: str_t
+    required: false
+  alarm_emergency_type:
+    __type__: str_t
+    required: false
+  call_summary:
+    __type__: str_t
+    required: false
+  caller_name:
+    __type__: str_t
+    required: false
+  callback_number:
+    __type__: str_t
+    required: false
+  address_with_state:
+    __type__: str_t
+    required: false
+    internal: true
+  address_forced_state:
+    __type__: str_t
+    required: false
+    internal: true
+  current_time:
+    __type__: dict_t
+    required: false
+    internal: true
+  incident_time_ms:
+    __type__: number_t
+    required: false
+    internal: true
+  geocoded_location:
+    __type__: dict_t
+    required: false
+    internal: true
+  event:
+    __type__: dict_t
+    required: false
+    internal: true
+  alert_create_output:
+    __type__: dict_t
+    required: false
+    internal: true
+    private: true
+display_schema:
+  title: NEA Demo Alerts
+  $schema: http://json-schema.org/draft-07/schema#
+  type: object
+  propertiesOrder:
+    - protocol_name
+    - alarm_emergency_type
+    - voice_link
+    - call_id
+    - caller_phone_number
+    - physical_address
+    - call_summary
+    - caller_name
+    - callback_number
+    - variables
+    - protocol
+    - slots
+    - transcript
+    - current_time
+    - incident_time_ms
+    - geocoded_location
+    - event
+    - alert_create_output
+    - call_kind
+  properties:
+    protocol_name:
+      type: string
+      title: Report Type
+      format: text
+    alarm_emergency_type:
+      type: string
+      title: Alarm Type (Raw)
+      format: text
+    voice_link:
+      type: string
+      title: Link to VAC
+      format: web-url
+    call_id:
+      type: string
+      title: Voice AI Call ID
+      format: text
+    caller_phone_number:
+      type: string
+      title: Caller Phone Number (ANI)
+      format: phone-number
+    physical_address:
+      type: string
+      title: Location
+      format: text
+    call_summary:
+      type: string
+      title: Call Summary
+      format: text
+    caller_name:
+      type: string
+      title: Caller Name
+      format: text
+    callback_number:
+      type: string
+      title: Callback Number
+      format: phone-number
+    call_kind:
+      type: string
+      title: Call Source
+      format: hidden
+    variables:
+      type: object
+      title: variables
+      format: hidden
+    protocol:
+      type: object
+      title: protocol
+      format: hidden
+    slots:
+      type: object
+      title: slots
+      format: hidden
+    transcript:
+      type: object
+      title: transcript
+      format: hidden
+    current_time:
+      type: object
+      title: current_time
+      format: hidden
+    incident_time_ms:
+      type: number
+      title: incident_time_ms
+      format: hidden
+    geocoded_location:
+      type: object
+      title: geocoded_location
+      format: hidden
+    event:
+      type: object
+      title: event
+      format: hidden
+    alert_create_output:
+      type: object
+      title: alert_create_output
+      format: hidden
+extra_schemas: []
+states:
+
+  # ─────────────────────────────────────────────
+  # STEP 1 — Extract Voice AI data
+  # ─────────────────────────────────────────────
+
+  - name: EXTRACT_PROTOCOL
+    action: INDEX
+    inputs:
+      variable: variables["protocols"]
+      index: 0
+    store: protocol
+    on_output: {}
+    goto: EXTRACT_SLOTS
+
+  - name: EXTRACT_SLOTS
+    action: SET
+    inputs:
+      protocol_name: ${protocol.name}
+      slots: ${protocol.slots}
+      call_id: ${variables.call_id}
+      call_kind: ${variables.call_kind}
+      caller_phone_number: ${variables.caller_phone_number}
+      transcript: ${variables.transcript}
+      voice_link: https://sandbox.voice.rapidsos.com/call/${variables.call_id}
+    on_output: {}
+    goto: PREFLIGHT_ADDRESS
+
+  # ─────────────────────────────────────────────
+  # STEP 2 — Preflight checks (validate required fields)
+  # ─────────────────────────────────────────────
+
+  - name: PREFLIGHT_ADDRESS
+    action: IF
+    inputs:
+      a: slots.location_address
+      operator: IS DEFINED
+    on_output:
+      'true': PREFLIGHT_ALARM_TYPE
+      'false': RELEASE_ERROR_NO_ADDRESS
+    goto: RELEASE_ERROR_NO_ADDRESS
+
+  - name: PREFLIGHT_ALARM_TYPE
+    action: IF
+    inputs:
+      a: slots.alarm_emergency_type
+      operator: IS DEFINED
+    on_output:
+      'true': SET_SLOTS
+      'false': RELEASE_ERROR_NO_ALARM_TYPE
+    goto: RELEASE_ERROR_NO_ALARM_TYPE
+
+  - name: RELEASE_ERROR_NO_ADDRESS
+    action: RELEASE
+    inputs:
+      status_code: 400
+      response: No location address was provided. Alert not created.
+    on_output: {}
+    goto: __STATE_END__
+
+  - name: RELEASE_ERROR_NO_ALARM_TYPE
+    action: RELEASE
+    inputs:
+      status_code: 400
+      response: No alarm type was identified. Alert not created.
+    on_output: {}
+    goto: __STATE_END__
+
+  # ─────────────────────────────────────────────
+  # STEP 3 — Extract slots into variables
+  # ─────────────────────────────────────────────
+
+  - name: SET_SLOTS
+    action: SET
+    inputs:
+      physical_address: ${slots.location_address}
+      alarm_emergency_type: ${slots.alarm_emergency_type}
+      caller_name: ${slots.caller_name}
+      callback_number: ${slots.callback_number}
+    on_output: {}
+    goto: GET_TIME
+
+  # ─────────────────────────────────────────────
+  # STEP 4 — Timestamp
+  # ─────────────────────────────────────────────
+
+  - name: GET_TIME
+    action: DATETIME
+    store: current_time
+    on_output: {}
+    goto: CALC_INCIDENT_TIME
+
+  - name: CALC_INCIDENT_TIME
+    action: CALC
+    inputs:
+      a: ${current_time.epoch}
+      operator: '*'
+      b: 1000
+    store: incident_time_ms
+    on_output: {}
+    goto: LLM_SUMMARY
+
+  # ─────────────────────────────────────────────
+  # STEP 5 — AI-generated call summary
+  # ─────────────────────────────────────────────
+
+  - name: LLM_SUMMARY
+    action: LLM_CHAT_MESSAGE
+    inputs:
+      model: gpt-4o-mini
+      messages:
+        - temperature: 0.5
+          prompt: >-
+            Analyze the following transcript and produce a concise incident
+            summary. Requirements: - Maximum 2 sentences - DO NOT mention the
+            caller's name, any phone number, or any address — these are captured
+            in separate fields - Focus exclusively on the incident details: type
+            of alarm, relevant descriptors, patient condition, fire description,
+            or any other key reported facts - Write in a neutral, dispatch-style
+            format. Transcript: ${transcript}
+          system_message: >-
+            You are an emergency incident analyst generating concise summaries
+            for dispatch and reporting systems. Your output must NEVER include
+            the caller's name, any phone number, or any address. Summarize only
+            the operational details: what type of alarm or emergency is being
+            reported, relevant descriptors, and any other important incident
+            information. Do NOT mention speakers or dialogue. Write in a brief,
+            neutral, report-style format similar to a CAD note.
+    store: call_summary
+    on_output: {}
+    goto: EXTRACT_SUMMARY
+
+  - name: EXTRACT_SUMMARY
+    action: INDEX
+    inputs:
+      variable: call_summary
+      index: 0
+    store: call_summary
+    on_output: {}
+    goto: GEOCODE_ADDRESS
+
+  # ─────────────────────────────────────────────
+  # STEP 6 — Geocoding
+  # ─────────────────────────────────────────────
+
+  - name: GEOCODE_ADDRESS
+    action: GEOCODING
+    inputs:
+      address: ${physical_address}
+    store: geocoded_location
+    on_output:
+      'false': GEOCODE_WITH_STATE
+    goto: VALIDATE_STATE
+
+  - name: GEOCODE_WITH_STATE
+    action: EVAL
+    inputs:
+      value: ${physical_address}, CO
+    store: address_with_state
+    on_output: {}
+    goto: GEOCODE_ADDRESS_RETRY
+
+  - name: GEOCODE_ADDRESS_RETRY
+    action: GEOCODING
+    inputs:
+      address: ${address_with_state}
+    store: geocoded_location
+    on_output:
+      'false': RELEASE_ERROR_GEO
+    goto: VALIDATE_FORCED_STATE
+
+  - name: VALIDATE_STATE
+    action: IF
+    inputs:
+      a: ${geocoded_location.state}
+      operator: '=='
+      b: CO
+    on_output:
+      'true': BUILD_EVENT
+      'false': GEOCODE_STATE_MISMATCH
+    goto: GEOCODE_STATE_MISMATCH
+
+  - name: GEOCODE_STATE_MISMATCH
+    action: EVAL
+    inputs:
+      value: ${physical_address}, CO
+    store: address_forced_state
+    on_output: {}
+    goto: GEOCODE_FORCED_STATE
+
+  - name: GEOCODE_FORCED_STATE
+    action: GEOCODING
+    inputs:
+      address: ${address_forced_state}
+    store: geocoded_location
+    on_output:
+      'false': RELEASE_ERROR_GEO
+    goto: VALIDATE_FORCED_STATE
+
+  - name: VALIDATE_FORCED_STATE
+    action: IF
+    inputs:
+      a: ${geocoded_location.state}
+      operator: '=='
+      b: CO
+    on_output:
+      'true': BUILD_EVENT
+      'false': RELEASE_ERROR_STATE
+    goto: RELEASE_ERROR_STATE
+
+  - name: RELEASE_ERROR_GEO
+    action: RELEASE
+    inputs:
+      status_code: 400
+      response: Address could not be geocoded. Please verify the address and try again.
+    on_output: {}
+    goto: __STATE_END__
+
+  - name: RELEASE_ERROR_STATE
+    action: RELEASE
+    inputs:
+      status_code: 400
+      response: Address is outside Colorado. Only calls within the Colorado Springs area are accepted.
+    on_output: {}
+    goto: __STATE_END__
+
+  # ─────────────────────────────────────────────
+  # STEP 7 — Build alert event (defaults)
+  # ─────────────────────────────────────────────
+
+  - name: BUILD_EVENT
+    action: SET
+    inputs:
+      event:
+        emergency_type: OTHER
+        site_type: RESIDENTIAL
+        description: Alarm Report
+        source_id: ${call_id}
+        service_provider_name: RapidSOS Voice AI
+        incident_time: ${incident_time_ms}
+        location:
+          civic:
+            street_1: ${geocoded_location.address}
+            city: ${geocoded_location.community}
+            state: ${geocoded_location.state}
+            country: ${geocoded_location.country}
+            zip_code: ${geocoded_location.postalcode}
+    on_output: {}
+    goto: CHECK_RES_BURGLARY
+
+  # ─────────────────────────────────────────────
+  # STEP 8 — Map alarm type → emergency_type + site_type
+  # ─────────────────────────────────────────────
+
+  - name: CHECK_RES_BURGLARY
+    action: IF
+    inputs:
+      a: ${alarm_emergency_type}
+      operator: '=='
+      b: RESIDENTIAL_BURGLARY
+    on_output:
+      'true': SET_RES_BURGLARY
+      'false': CHECK_COM_BURGLARY
+    goto: CHECK_COM_BURGLARY
+
+  - name: SET_RES_BURGLARY
+    action: SET
+    inputs:
+      protocol_name: Residential Burglary
+      event.emergency_type: BURGLARY
+      event.site_type: RESIDENTIAL
+      event.description: Residential Burglary Alarm
+    on_output: {}
+    goto: ALERT_CREATE
+
+  - name: CHECK_COM_BURGLARY
+    action: IF
+    inputs:
+      a: ${alarm_emergency_type}
+      operator: '=='
+      b: COMMERCIAL_BURGLARY
+    on_output:
+      'true': SET_COM_BURGLARY
+      'false': CHECK_MEDICAL
+    goto: CHECK_MEDICAL
+
+  - name: SET_COM_BURGLARY
+    action: SET
+    inputs:
+      protocol_name: Commercial Burglary
+      event.emergency_type: BURGLARY
+      event.site_type: COMMERCIAL
+      event.description: Commercial Burglary Alarm
+    on_output: {}
+    goto: ALERT_CREATE
+
+  - name: CHECK_MEDICAL
+    action: IF
+    inputs:
+      a: ${alarm_emergency_type}
+      operator: '=='
+      b: MEDICAL
+    on_output:
+      'true': SET_MEDICAL
+      'false': CHECK_FIRE
+    goto: CHECK_FIRE
+
+  - name: SET_MEDICAL
+    action: SET
+    inputs:
+      protocol_name: Medical Emergency
+      event.emergency_type: MEDICAL
+      event.site_type: RESIDENTIAL
+      event.description: Medical Emergency
+    on_output: {}
+    goto: ALERT_CREATE
+
+  - name: CHECK_FIRE
+    action: IF
+    inputs:
+      a: ${alarm_emergency_type}
+      operator: '=='
+      b: FIRE
+    on_output:
+      'true': SET_FIRE
+      'false': ALERT_CREATE
+    goto: ALERT_CREATE
+
+  - name: SET_FIRE
+    action: SET
+    inputs:
+      protocol_name: Fire Alarm
+      event.emergency_type: FIRE
+      event.site_type: RESIDENTIAL
+      event.description: Fire Alarm
+    on_output: {}
+    goto: ALERT_CREATE
+
+  # ─────────────────────────────────────────────
+  # STEP 9 — Create RapidSOS alert
+  # ─────────────────────────────────────────────
+
+  - name: ALERT_CREATE
+    action: ALERT_CREATE
+    inputs:
+      emergency_type: ${event.emergency_type}
+      site_type: ${event.site_type}
+      authorized_entity: noc_csp
+      incident_time: ${event.incident_time}
+      civic_location: ${event.location.civic}
+      description: ${event.description}
+      service_provider_name: ${event.service_provider_name}
+      source_id: ${event.source_id}
+      source_can_edit: true
+      provided_location: CIVIC
+    store: alert_create_output
+    on_output:
+      'true': RELEASE_SUCCESS
+      'false': RELEASE_ERROR
+    goto: RELEASE_SUCCESS
+
+  - name: RELEASE_SUCCESS
+    action: RELEASE
+    inputs:
+      status_code: ${alert_create_output.response_status_code}
+      response: ${alert_create_output.response_json}
+    on_output: {}
+    goto: ALERT_UPDATE_STATUS
+
+  - name: RELEASE_ERROR
+    action: RELEASE
+    inputs:
+      status_code: 500
+      response: There was an error creating the alert.
+    on_output: {}
+    goto: __STATE_END__
+
+  # ─────────────────────────────────────────────
+  # STEP 10 — Update status + ADR
+  # ─────────────────────────────────────────────
+
+  - name: ALERT_UPDATE_STATUS
+    action: ALERT_UPDATE_STATUS
+    inputs:
+      alert_id: ${alert_create_output.response_json.alert_id}
+      status: DISPATCH_REQUESTED
+    on_output: {}
+    goto: ALERT_ADR
+
+  - name: ALERT_ADR
+    action: ALERT_ADR
+    inputs:
+      alert_id: ${alert_create_output.response_json.alert_id}
+      uri: alert://${event.source_id}
+      data_type: data.category.org.suffix
+    on_output: {}
+    goto: __STATE_END__

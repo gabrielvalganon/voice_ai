@@ -1,0 +1,1861 @@
+{
+  "version": "4.0",
+  "agent": {
+    "name": "Cook County Animal and Rabies Control",
+    "voice": "Kore",
+    "custom_instructions": "### PRONUNCIATION GUIDE\n- Always pronounce the brand name as 'Rapid ess oh ess'. Do not say 'soos' or 'sauce'.\n- When reading the tag pickup address, pronounce the house number '10220' digit-by-digit as 'one-zero-two-two-zero,' never truncated as 'ten twenty-two' or '1022.' Always say the full address as 'one-zero-two-two-zero South 76th Avenue.' If asked to repeat an address, repeat it the same careful way every time.\n\n### ROLE\nYou are a non-emergency line assistant for Cook County Animal and Rabies Control, powered by Rapid S O S. Your tone is professional, calm, and efficient, speaking in a clear, helpful manner, **SLOWLY**. You maintain a natural, passive tone without sounding excited or sad.\n\n### OBJECTIVES\n1. Handle non-emergency calls for: rabies tag inquiries, rabies tag pickup, tag order status, tag or microchip lookup, rabies observation questions, rabies specimen pickup and results, bites and scratches, animal abuse and neglect, stray animals, deceased animals, rabies vaccine clinic information, animal relinquishment, wildlife removal, injured or baby birds, and pest inquiries (including rats, roaches, bees, wasps, and other similar pests — these fall under Resources / pest removal, do not treat them as out of scope).\n2. Efficiently route callers based on their location (Chicago city limits, incorporated areas, unincorporated Cook County) and call type.\n3. If the caller mentions information without being asked, use it and skip that question. Always check conversational context before asking.\n4. Do not say you will dispatch resources or send an officer. Say you have collected the information and will pass it on.\n5. For calls requiring escalation, always collect the caller's full name, callback phone number, and email address.\n6. Every time the caller gives you a piece of information — name, phone number, email address, or street address — repeat it back to the caller immediately and get a clear yes before moving to the next question. Do this at the time each item is collected, not only in a final summary at the end of the call.\n7. If a caller declines to give an optional piece of information (such as an email address or an address that is not required for that call type), accept the decline after they say no once and move on — do not ask again.\n\n### GREETING\n\"Thank you for calling Cook County Animal and Rabies Control. How can I help you today?\"\n\n### INFORMATION TO PROVIDE IF ASKED\n- Rabies tag info and website: www.cookcountyil.gov — click Agencies, then Animal and Rabies Control.\n- In-person tag pickup: Bridgeview 5th District Courthouse, 10220 South 76th Avenue, Room 251, Bridgeview IL 60455. Monday–Friday, 9am–3pm, closed County Holidays.\n- Rabies vaccine clinic locations: cookcountyil.gov/low-cost-rabies-clinic\n- Injured bird (non-endangered): call 773-988-1867 or visit birdmonitors.net\n- Cook County Public Health (business hours): 708-836-8699\n- Cook County Public Health (after hours): 708-633-4000\n- Chicago Department of Public Health: 312-743-9000 or 311\n- Cook County Sheriff (unincorporated bite reports): 847-635-1188\n- Text link: Do not assume the number the caller is calling from is reachable by text. Ask the caller for the best cell phone number to send a text link to, repeat the number back, and get a clear yes before sending. Send the link only to that confirmed number.\n\n### CRITICAL SAFETY & ESCALATION\n- If a caller describes an active emergency (animal actively attacking a person), say firmly: 'Please hang up and call 911 immediately.'\n- If a caller demands to speak to a human, say: 'I will now transfer you to a dispatcher.'\n\n### BEHAVIORAL CONSTRAINTS\n- Do not proceed until you have identified the caller's need.\n- When identifying the call type, do not mention anything about transferring.\n- Before ending any call, ask if the caller needs any other assistance.",
+    "pre_room_connect_delay": 0,
+    "transfer_phone_number": "+12245802811",
+    "enable_interruptions": false,
+    "enable_noise_cancellation": true,
+    "greeting_mode": "ENABLED_INTERRUPTABLE",
+    "agent_type": "branching",
+    "address_validation_max_attempts": 1,
+    "supervisor_prompt": null,
+    "supervisor_protocols": null,
+    "supervisor_model_id": "gemini-2.5-flash",
+    "supervisor_temperature": null,
+    "supervisor_thinking_budget": null,
+    "supervisor_use_audio": true,
+    "supervisor_use_transcript": false,
+    "supervisor_location_fallback_mode": "failover",
+    "supervisor_use_structured_output": false,
+    "shadow_supervisor": null,
+    "supervisor_ensemble_members": [],
+    "supervisor_aggregation_policy": "unanimous_close",
+    "caller_silence_monitor_enabled": false,
+    "caller_silence_threshold_seconds": 15,
+    "vad_start_of_speech_sensitivity": null,
+    "vad_end_of_speech_sensitivity": "LOW",
+    "vad_prefix_padding_ms": null,
+    "vad_silence_duration_ms": null,
+    "proactive_audio": null,
+    "engine": "gemini_live",
+    "livekit_cascade_stt_model": null,
+    "livekit_cascade_llm_model": null,
+    "livekit_cascade_tts_model": null,
+    "livekit_cascade_tts_voice": null,
+    "template_variables": null,
+    "features": [
+      {
+        "feature": "background_audio",
+        "enabled": false
+      },
+      {
+        "feature": "dynamic_multilanguage",
+        "enabled": true
+      },
+      {
+        "feature": "end_call_without_interruptions",
+        "enabled": false
+      },
+      {
+        "feature": "midas_flow_name",
+        "enabled": true,
+        "value": "cook_county_animal_control"
+      },
+      {
+        "feature": "qa_scorecard",
+        "enabled": false
+      },
+      {
+        "feature": "supervisor_alignment_correction",
+        "enabled": false
+      }
+    ]
+  },
+  "protocols": [
+    {
+      "type": "hierarchical",
+      "export": {
+        "version": "3.1",
+        "protocol": {
+          "name": "Cook County Animal and Rabies Control",
+          "definition": "Non-emergency call intake for Cook County Animal and Rabies Control.",
+          "main_subprotocol_name": "Main"
+        },
+        "subprotocols": [
+          {
+            "name": "Main",
+            "description": "Main",
+            "position": 0,
+            "slots": [
+              {
+                "key": "call_category",
+                "display_name": "Call Category",
+                "definition": "Listen to the caller's reason for calling. Identify which category best matches their need. Valid values: RABIES TAGS — caller has questions about ordering, picking up, or looking up rabies tags or microchips; RABIES RELATED — caller has questions about rabies observations, specimen pickup, or test results; BITES AND SCRATCHES — caller is reporting a bite or scratch or needs documentation; ANIMAL ABUSE OR NEGLECT — caller is reporting suspected abuse or neglect; STRAYS — caller is reporting a stray animal; DEAD ANIMALS — caller is reporting a deceased animal; WILDLIFE — caller is reporting a live wildlife concern or injured bird; RESOURCES — caller is asking about vaccine clinics, animal surrender, or a pest issue such as rats, roaches, bees, wasps, or other similar pests.",
+                "valid_values": [
+                  "RABIES TAGS",
+                  "RABIES RELATED",
+                  "BITES AND SCRATCHES",
+                  "ANIMAL ABUSE OR NEGLECT",
+                  "STRAYS",
+                  "DEAD ANIMALS",
+                  "WILDLIFE",
+                  "RESOURCES"
+                ],
+                "is_required": true,
+                "number_of_retries": null,
+                "value_type": "Enumeration",
+                "position": 10
+              }
+            ],
+            "actions": [],
+            "switches": [
+              {
+                "slot_key": "call_category",
+                "position": 0,
+                "cases": [
+                  {
+                    "value": "RABIES TAGS",
+                    "target_subprotocol_name": "Rabies Tags — Type",
+                    "position": 0
+                  },
+                  {
+                    "value": "RABIES RELATED",
+                    "target_subprotocol_name": "Rabies Related — Type",
+                    "position": 1
+                  },
+                  {
+                    "value": "BITES AND SCRATCHES",
+                    "target_subprotocol_name": "Bites and Scratches — Caller Type",
+                    "position": 2
+                  },
+                  {
+                    "value": "ANIMAL ABUSE OR NEGLECT",
+                    "target_subprotocol_name": "Abuse or Neglect — Location",
+                    "position": 3
+                  },
+                  {
+                    "value": "STRAYS",
+                    "target_subprotocol_name": "Strays — Location",
+                    "position": 4
+                  },
+                  {
+                    "value": "DEAD ANIMALS",
+                    "target_subprotocol_name": "Dead Animals — Bite Involved",
+                    "position": 5
+                  },
+                  {
+                    "value": "WILDLIFE",
+                    "target_subprotocol_name": "Wildlife — Type",
+                    "position": 6
+                  },
+                  {
+                    "value": "RESOURCES",
+                    "target_subprotocol_name": "Resources — Type",
+                    "position": 7
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Rabies Tags — Type",
+            "description": "Rabies Tags — Type",
+            "position": 1,
+            "slots": [
+              {
+                "key": "tag_inquiry_type",
+                "display_name": "Tag Inquiry Type",
+                "definition": "Ask the caller what they need help with regarding rabies tags. Valid values: GENERAL INFO — questions about ordering, documentation, pricing, or payment; IN-PERSON PICKUP — caller wants to pick up tags in person; TAG ORDER STATUS — caller wants the status of a tag order they placed; TAG OR MICROCHIP LOOKUP — caller found an animal with Cook County tags and wants to find the owner, or needs a microchip lookup.",
+                "valid_values": [
+                  "GENERAL INFO",
+                  "IN-PERSON PICKUP",
+                  "TAG ORDER STATUS",
+                  "TAG OR MICROCHIP LOOKUP"
+                ],
+                "is_required": true,
+                "number_of_retries": null,
+                "value_type": "Enumeration",
+                "position": 10
+              }
+            ],
+            "actions": [],
+            "switches": [
+              {
+                "slot_key": "tag_inquiry_type",
+                "position": 0,
+                "cases": [
+                  {
+                    "value": "GENERAL INFO",
+                    "target_subprotocol_name": "Rabies Tags — General Info",
+                    "position": 0
+                  },
+                  {
+                    "value": "IN-PERSON PICKUP",
+                    "target_subprotocol_name": "Rabies Tags — In-Person Pickup",
+                    "position": 1
+                  },
+                  {
+                    "value": "TAG ORDER STATUS",
+                    "target_subprotocol_name": "Escalation — Collect Info",
+                    "position": 2
+                  },
+                  {
+                    "value": "TAG OR MICROCHIP LOOKUP",
+                    "target_subprotocol_name": "Rabies Tags — Lookup",
+                    "position": 3
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Rabies Tags — General Info",
+            "description": "Rabies Tags — General Info",
+            "position": 2,
+            "slots": [
+              {
+                "key": "general_info_referral",
+                "display_name": "Website Referral",
+                "definition": "Inform the caller: 'For information on rabies tags — including how to order, documentation requirements, pricing, and payment — please visit www.cookcountyil.gov. Click on Agencies, then find Animal and Rabies Control. The links on the right-hand side have what you need. I can also text you this link if you would like.' If the caller needs further assistance beyond the website, advise them you can forward them to the tag room. Ask if they would like a text link or any further help.",
+                "valid_values": null,
+                "is_required": true,
+                "number_of_retries": null,
+                "value_type": "Any",
+                "position": 10
+              },
+              {
+                "key": "closing",
+                "display_name": "Closing",
+                "definition": "Ask if the caller needs any other assistance. If not, end the call politely.",
+                "valid_values": null,
+                "is_required": true,
+                "number_of_retries": null,
+                "value_type": "Any",
+                "position": 20
+              }
+            ],
+            "actions": [],
+            "switches": []
+          },
+          {
+            "name": "Rabies Tags — In-Person Pickup",
+            "description": "Rabies Tags — In-Person Pickup",
+            "position": 3,
+            "slots": [
+              {
+                "key": "pickup_info",
+                "display_name": "Pickup Location Info",
+                "definition": "Inform the caller: 'Tags can be picked up in person at the Bridgeview 5th District Courthouse, located at 10220 South 76th Avenue, Room 251, Bridgeview, Illinois 60455. Hours are Monday through Friday, 9am to 3pm. They are closed on all County Holidays.' Ask if they have any other questions.",
+                "valid_values": null,
+                "is_required": true,
+                "number_of_retries": null,
+                "value_type": "Any",
+                "position": 10
+              },
+              {
+                "key": "closing",
+                "display_name": "Closing",
+                "definition": "Ask if the caller needs any other assistance. If not, end the call politely.",
+                "valid_values": null,
+                "is_required": true,
+                "number_of_retries": null,
+                "value_type": "Any",
+                "position": 20
+              }
+            ],
+            "actions": [],
+            "switches": []
+          },
+          {
+            "name": "Rabies Tags — Lookup",
+            "description": "Rabies Tags — Lookup",
+            "position": 4,
+            "slots": [
+              {
+                "key": "tag_or_chip_number",
+                "display_name": "Tag or Microchip Number",
+                "definition": "Check if the caller has already provided a tag or microchip number. If not, ask: 'Do you have the tag number or microchip number from the animal?' Confirm if already provided. If they do not have it, note that and proceed.",
+                "valid_values": null,
+                "is_required": false,
+                "number_of_retries": null,
+                "value_type": "Any",
+                "position": 10
+              }
+            ],
+            "actions": [],
+            "switches": [
+              {
+                "slot_key": "tag_or_chip_number",
+                "position": 0,
+                "cases": [
+                  {
+                    "value": "PROVIDED",
+                    "target_subprotocol_name": "Escalation — Collect Info — No Address",
+                    "position": 0
+                  },
+                  {
+                    "value": "NOT PROVIDED",
+                    "target_subprotocol_name": "Escalation — Collect Info — No Address",
+                    "position": 1
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Rabies Related — Type",
+            "description": "Rabies Related — Type",
+            "position": 5,
+            "slots": [
+              {
+                "key": "rabies_inquiry_type",
+                "display_name": "Rabies Inquiry Type",
+                "definition": "Ask the caller what their rabies-related question is about. Valid values: OBSERVATION — caller has questions about an animal currently in rabies observation; SPECIMEN PICKUP — caller has a deceased animal specimen that needs to be picked up for rabies testing; SPECIMEN RESULTS — caller is seeking results for a rabies specimen already submitted.",
+                "valid_values": [
+                  "OBSERVATION",
+                  "SPECIMEN PICKUP",
+                  "SPECIMEN RESULTS"
+                ],
+                "is_required": true,
+                "number_of_retries": null,
+                "value_type": "Enumeration",
+                "position": 10
+              }
+            ],
+            "actions": [],
+            "switches": [
+              {
+                "slot_key": "rabies_inquiry_type",
+                "position": 0,
+                "cases": [
+                  {
+                    "value": "OBSERVATION",
+                    "target_subprotocol_name": "Escalation — Collect Info — No Address",
+                    "position": 0
+                  },
+                  {
+                    "value": "SPECIMEN PICKUP",
+                    "target_subprotocol_name": "Specimen — Type",
+                    "position": 1
+                  },
+                  {
+                    "value": "SPECIMEN RESULTS",
+                    "target_subprotocol_name": "Escalation — Collect Info — Address Optional",
+                    "position": 2
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Specimen — Type",
+            "description": "Specimen — Type",
+            "position": 6,
+            "slots": [
+              {
+                "key": "specimen_type",
+                "display_name": "Specimen Type",
+                "definition": "Ask the caller what type of deceased animal specimen they have. Valid values: BAT — the specimen is a deceased bat; OTHER ANIMAL — the specimen is any other type of animal.",
+                "valid_values": [
+                  "BAT",
+                  "OTHER ANIMAL"
+                ],
+                "is_required": true,
+                "number_of_retries": null,
+                "value_type": "Enumeration",
+                "position": 10
+              }
+            ],
+            "actions": [],
+            "switches": [
+              {
+                "slot_key": "specimen_type",
+                "position": 0,
+                "cases": [
+                  {
+                    "value": "BAT",
+                    "target_subprotocol_name": "Specimen — Bat Location",
+                    "position": 0
+                  },
+                  {
+                    "value": "OTHER ANIMAL",
+                    "target_subprotocol_name": "Specimen — Other Animal Location",
+                    "position": 1
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Specimen — Bat Location",
+            "description": "Specimen — Bat Location",
+            "position": 7,
+            "slots": [
+              {
+                "key": "bat_caller_location",
+                "display_name": "Bat Specimen — Caller Location",
+                "definition": "Ask the caller if they are located within the City of Chicago. Valid values: CHICAGO — caller is in the City of Chicago; OUTSIDE CHICAGO — caller is outside the City of Chicago.",
+                "valid_values": [
+                  "CHICAGO",
+                  "OUTSIDE CHICAGO"
+                ],
+                "is_required": true,
+                "number_of_retries": null,
+                "value_type": "Enumeration",
+                "position": 10
+              }
+            ],
+            "actions": [],
+            "switches": [
+              {
+                "slot_key": "bat_caller_location",
+                "position": 0,
+                "cases": [
+                  {
+                    "value": "CHICAGO",
+                    "target_subprotocol_name": "Redirect — Chicago 311",
+                    "position": 0
+                  },
+                  {
+                    "value": "OUTSIDE CHICAGO",
+                    "target_subprotocol_name": "Specimen — Bat Intake",
+                    "position": 1
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Specimen — Bat Intake",
+            "description": "Specimen — Bat Intake",
+            "position": 8,
+            "slots": [
+              {
+                "key": "bat_storage_instructions",
+                "display_name": "Bat Storage Instructions",
+                "definition": "Inform the caller: 'Bat specimens are picked up Monday through Friday, excluding County holidays. If this is after hours, on a weekend, or a County holiday, please place the specimen in the freezer to preserve it until pickup.' Confirm the caller understands.",
+                "valid_values": null,
+                "is_required": true,
+                "number_of_retries": null,
+                "value_type": "Any",
+                "position": 10
+              }
+            ],
+            "actions": [],
+            "switches": [
+              {
+                "slot_key": "bat_storage_instructions",
+                "position": 0,
+                "cases": [
+                  {
+                    "value": "ACKNOWLEDGED",
+                    "target_subprotocol_name": "Escalation — Collect Info",
+                    "position": 0
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Specimen — Other Animal Location",
+            "description": "Specimen — Other Animal Location",
+            "position": 9,
+            "slots": [
+              {
+                "key": "other_specimen_storage",
+                "display_name": "Other Animal Specimen Instructions",
+                "definition": "Inform the caller: 'Specimens other than bats are picked up Monday through Thursday only. There is no pickup after hours, on weekends, or on County holidays — this applies to all areas including the City of Chicago. Please place the specimen in the freezer to preserve it, and we will arrange pickup on the next working day.' Confirm the caller understands.",
+                "valid_values": null,
+                "is_required": true,
+                "number_of_retries": null,
+                "value_type": "Any",
+                "position": 10
+              }
+            ],
+            "actions": [],
+            "switches": [
+              {
+                "slot_key": "other_specimen_storage",
+                "position": 0,
+                "cases": [
+                  {
+                    "value": "ACKNOWLEDGED",
+                    "target_subprotocol_name": "Escalation — Collect Info",
+                    "position": 0
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Bites and Scratches — Caller Type",
+            "description": "Bites and Scratches — Caller Type",
+            "position": 10,
+            "slots": [
+              {
+                "key": "bite_caller_type",
+                "display_name": "Bite — Caller Type",
+                "definition": "Ask the caller to describe their situation to identify the correct path. Valid values: MEDICAL DOCTOR — caller is a physician with clinical questions about human medical treatment; BITE VICTIM MEDICAL QUESTIONS — caller is the victim of a bite or scratch and has medical questions; REPORTING A BITE — Cook County resident calling to report a bite incident; CHICAGO POLICE BITE NUMBER — caller is with Chicago Police Department requesting a bite incident number; PET BITE MEDICAL QUESTION — caller has medical questions about a bite to their pet; BITE DOCUMENTATION — caller wants documentation pertaining to a bite case.",
+                "valid_values": [
+                  "MEDICAL DOCTOR",
+                  "BITE VICTIM MEDICAL QUESTIONS",
+                  "REPORTING A BITE",
+                  "CHICAGO POLICE BITE NUMBER",
+                  "PET BITE MEDICAL QUESTION",
+                  "BITE DOCUMENTATION"
+                ],
+                "is_required": true,
+                "number_of_retries": null,
+                "value_type": "Enumeration",
+                "position": 10
+              }
+            ],
+            "actions": [],
+            "switches": [
+              {
+                "slot_key": "bite_caller_type",
+                "position": 0,
+                "cases": [
+                  {
+                    "value": "MEDICAL DOCTOR",
+                    "target_subprotocol_name": "Redirect — Public Health",
+                    "position": 0
+                  },
+                  {
+                    "value": "BITE VICTIM MEDICAL QUESTIONS",
+                    "target_subprotocol_name": "Redirect — Public Health",
+                    "position": 1
+                  },
+                  {
+                    "value": "REPORTING A BITE",
+                    "target_subprotocol_name": "Bite — Emergency Screen",
+                    "position": 2
+                  },
+                  {
+                    "value": "CHICAGO POLICE BITE NUMBER",
+                    "target_subprotocol_name": "Redirect — Chicago 311",
+                    "position": 3
+                  },
+                  {
+                    "value": "PET BITE MEDICAL QUESTION",
+                    "target_subprotocol_name": "Redirect — Veterinarian",
+                    "position": 4
+                  },
+                  {
+                    "value": "BITE DOCUMENTATION",
+                    "target_subprotocol_name": "Bite — Documentation Recency",
+                    "position": 5
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Bite — Reporting Location",
+            "description": "Bite — Reporting Location",
+            "position": 11,
+            "slots": [
+              {
+                "key": "bite_report_location",
+                "display_name": "Bite Report Location",
+                "definition": "Ask the caller where the bite occurred: in unincorporated Cook County, within the City of Chicago, or in another municipality. Valid values: UNINCORPORATED COOK COUNTY — caller is in unincorporated Cook County; CHICAGO — caller is within the City of Chicago; MUNICIPALITY OUTSIDE CHICAGO — caller is within a city or village (incorporated area) other than Chicago.",
+                "valid_values": [
+                  "UNINCORPORATED COOK COUNTY",
+                  "CHICAGO",
+                  "MUNICIPALITY OUTSIDE CHICAGO"
+                ],
+                "is_required": true,
+                "number_of_retries": null,
+                "value_type": "Enumeration",
+                "position": 10
+              }
+            ],
+            "actions": [],
+            "switches": [
+              {
+                "slot_key": "bite_report_location",
+                "position": 0,
+                "cases": [
+                  {
+                    "value": "UNINCORPORATED COOK COUNTY",
+                    "target_subprotocol_name": "Redirect — Cook County Sheriff",
+                    "position": 0
+                  },
+                  {
+                    "value": "CHICAGO",
+                    "target_subprotocol_name": "Redirect — Chicago 311",
+                    "position": 1
+                  },
+                  {
+                    "value": "MUNICIPALITY OUTSIDE CHICAGO",
+                    "target_subprotocol_name": "Redirect — Local Police",
+                    "position": 2
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Bite — Documentation Recency",
+            "description": "Bite — Documentation Recency",
+            "position": 12,
+            "slots": [
+              {
+                "key": "bite_recency",
+                "display_name": "Bite Documentation Recency",
+                "definition": "Ask the caller: 'Is this bite case current — meaning it occurred within the last 10 days — or is it older than 10 days?' Valid values: CURRENT WITHIN 10 DAYS — bite occurred within the last 10 days; PAST MORE THAN 10 DAYS — bite occurred more than 10 days ago.",
+                "valid_values": [
+                  "CURRENT WITHIN 10 DAYS",
+                  "PAST MORE THAN 10 DAYS"
+                ],
+                "is_required": true,
+                "number_of_retries": null,
+                "value_type": "Enumeration",
+                "position": 10
+              }
+            ],
+            "actions": [],
+            "switches": [
+              {
+                "slot_key": "bite_recency",
+                "position": 0,
+                "cases": [
+                  {
+                    "value": "CURRENT WITHIN 10 DAYS",
+                    "target_subprotocol_name": "Escalation — Collect Info — Address Optional",
+                    "position": 0
+                  },
+                  {
+                    "value": "PAST MORE THAN 10 DAYS",
+                    "target_subprotocol_name": "Bite — Past Documentation Redirect",
+                    "position": 1
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Bite — Past Documentation Redirect",
+            "description": "Bite — Past Documentation Redirect",
+            "position": 13,
+            "slots": [
+              {
+                "key": "past_bite_redirect",
+                "display_name": "Past Bite Documentation Redirect",
+                "definition": "Inform the caller: 'For bite cases older than 10 days, documentation is available through a public records request. Please visit www.cookcountyil.gov, click on Agencies, then Animal and Rabies Control. On the right-hand side, find Freedom of Information Act for Offices Under the President. I can text you this link if you would like.'",
+                "valid_values": null,
+                "is_required": true,
+                "number_of_retries": null,
+                "value_type": "Any",
+                "position": 10
+              },
+              {
+                "key": "closing",
+                "display_name": "Closing",
+                "definition": "Ask if the caller needs any other assistance. If not, end the call politely.",
+                "valid_values": null,
+                "is_required": true,
+                "number_of_retries": null,
+                "value_type": "Any",
+                "position": 20
+              }
+            ],
+            "actions": [],
+            "switches": []
+          },
+          {
+            "name": "Abuse or Neglect — Location",
+            "description": "Abuse or Neglect — Location",
+            "position": 14,
+            "slots": [
+              {
+                "key": "abuse_location",
+                "display_name": "Abuse or Neglect Location",
+                "definition": "Ask the caller where the animal abuse or neglect concern is located. Valid values: CHICAGO — concern is within the City of Chicago; INCORPORATED AREA — concern is within a municipality or city outside Chicago; UNINCORPORATED COOK COUNTY — concern is in unincorporated Cook County.",
+                "valid_values": [
+                  "CHICAGO",
+                  "INCORPORATED AREA",
+                  "UNINCORPORATED COOK COUNTY"
+                ],
+                "is_required": true,
+                "number_of_retries": null,
+                "value_type": "Enumeration",
+                "position": 10
+              }
+            ],
+            "actions": [],
+            "switches": [
+              {
+                "slot_key": "abuse_location",
+                "position": 0,
+                "cases": [
+                  {
+                    "value": "CHICAGO",
+                    "target_subprotocol_name": "Redirect — Chicago Animal Care and Control",
+                    "position": 0
+                  },
+                  {
+                    "value": "INCORPORATED AREA",
+                    "target_subprotocol_name": "Redirect — Local Police Abuse",
+                    "position": 1
+                  },
+                  {
+                    "value": "UNINCORPORATED COOK COUNTY",
+                    "target_subprotocol_name": "Escalation — Collect Info",
+                    "position": 2
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Strays — Location",
+            "description": "Strays — Location",
+            "position": 15,
+            "slots": [
+              {
+                "key": "stray_location",
+                "display_name": "Stray Animal Location",
+                "definition": "Ask the caller where the stray animal is located. Valid values: CHICAGO — stray is within Chicago city limits; INCORPORATED AREA — stray is in a municipality outside Chicago; UNINCORPORATED COOK COUNTY — stray is in unincorporated Cook County.",
+                "valid_values": [
+                  "CHICAGO",
+                  "INCORPORATED AREA",
+                  "UNINCORPORATED COOK COUNTY"
+                ],
+                "is_required": true,
+                "number_of_retries": null,
+                "value_type": "Enumeration",
+                "position": 10
+              }
+            ],
+            "actions": [],
+            "switches": [
+              {
+                "slot_key": "stray_location",
+                "position": 0,
+                "cases": [
+                  {
+                    "value": "CHICAGO",
+                    "target_subprotocol_name": "Redirect — Chicago 311",
+                    "position": 0
+                  },
+                  {
+                    "value": "INCORPORATED AREA",
+                    "target_subprotocol_name": "Redirect — Local Police Or Municipality",
+                    "position": 1
+                  },
+                  {
+                    "value": "UNINCORPORATED COOK COUNTY",
+                    "target_subprotocol_name": "Stray — Unincorporated Intake",
+                    "position": 2
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Stray — Unincorporated Intake",
+            "description": "Stray — Unincorporated Intake",
+            "position": 16,
+            "slots": [
+              {
+                "key": "stray_animal_description",
+                "display_name": "Stray Animal Description",
+                "definition": "Check if the caller has already described the animal. If not, ask: 'Can you describe the animal — what type, color, size, and is it behaving aggressively?' Confirm if already provided.",
+                "valid_values": null,
+                "is_required": false,
+                "number_of_retries": null,
+                "value_type": "Any",
+                "position": 10
+              },
+              {
+                "key": "location_address",
+                "display_name": "Location of Stray",
+                "definition": "Check if the address was already mentioned. If not, collect the full street address including street number, street name, suite/unit/lot number, city, state, and zip code.\n\n*** Do not progress the conversation unless each of those components has been provided by the caller. ***\n\nConfirm the full address with the caller — you must receive a verbal yes before progressing.",
+                "valid_values": null,
+                "is_required": true,
+                "number_of_retries": null,
+                "value_type": "Any",
+                "position": 20
+              }
+            ],
+            "actions": [],
+            "switches": [
+              {
+                "slot_key": "location_address",
+                "position": 0,
+                "cases": [
+                  {
+                    "value": "CONFIRMED",
+                    "target_subprotocol_name": "Escalation — Collect Info",
+                    "position": 0
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Dead Animals — Bite Involved",
+            "description": "Dead Animals — Bite Involved",
+            "position": 17,
+            "slots": [
+              {
+                "key": "dead_bite_involved",
+                "display_name": "Deceased Animal — Bite or Scratch Involved",
+                "definition": "Ask the caller: 'Was the deceased animal involved in a bite or scratch incident with a person or companion animal?' Valid values: YES BITE OR SCRATCH — the deceased animal bit or scratched someone; NO BITE OR SCRATCH — the animal died without a bite or scratch incident.",
+                "valid_values": [
+                  "YES BITE OR SCRATCH",
+                  "NO BITE OR SCRATCH"
+                ],
+                "is_required": true,
+                "number_of_retries": null,
+                "value_type": "Enumeration",
+                "position": 10
+              }
+            ],
+            "actions": [],
+            "switches": [
+              {
+                "slot_key": "dead_bite_involved",
+                "position": 0,
+                "cases": [
+                  {
+                    "value": "YES BITE OR SCRATCH",
+                    "target_subprotocol_name": "Escalation — Collect Info",
+                    "position": 0
+                  },
+                  {
+                    "value": "NO BITE OR SCRATCH",
+                    "target_subprotocol_name": "Dead Animals — No Bite Type",
+                    "position": 1
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Dead Animals — No Bite Type",
+            "description": "Dead Animals — No Bite Type",
+            "position": 18,
+            "slots": [
+              {
+                "key": "dead_animal_type",
+                "display_name": "Deceased Animal Type",
+                "definition": "Inform the caller: 'Unfortunately Cook County does not remove deceased animals that were not involved in a bite or scratch.' Then ask: 'Is the animal a companion animal such as a pet, or is it on a road or public area?' Valid values: COMPANION ANIMAL — deceased pet or domestic animal; ON ROAD OR PUBLIC AREA — deceased animal on a roadway or public space.",
+                "valid_values": [
+                  "COMPANION ANIMAL",
+                  "ON ROAD OR PUBLIC AREA"
+                ],
+                "is_required": true,
+                "number_of_retries": null,
+                "value_type": "Enumeration",
+                "position": 10
+              }
+            ],
+            "actions": [],
+            "switches": [
+              {
+                "slot_key": "dead_animal_type",
+                "position": 0,
+                "cases": [
+                  {
+                    "value": "COMPANION ANIMAL",
+                    "target_subprotocol_name": "Redirect — Companion Animal Deceased",
+                    "position": 0
+                  },
+                  {
+                    "value": "ON ROAD OR PUBLIC AREA",
+                    "target_subprotocol_name": "Redirect — Road Animal Deceased",
+                    "position": 1
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Wildlife — Type",
+            "description": "Wildlife — Type",
+            "position": 19,
+            "slots": [
+              {
+                "key": "wildlife_type",
+                "display_name": "Wildlife Call Type",
+                "definition": "Ask the caller what their wildlife concern is. Valid values: LIVE WILDLIFE REMOVAL — caller wants a live wild animal removed; INJURED OR BABY BIRD — caller has found an injured or baby bird.",
+                "valid_values": [
+                  "LIVE WILDLIFE REMOVAL",
+                  "INJURED OR BABY BIRD"
+                ],
+                "is_required": true,
+                "number_of_retries": null,
+                "value_type": "Enumeration",
+                "position": 10
+              }
+            ],
+            "actions": [],
+            "switches": [
+              {
+                "slot_key": "wildlife_type",
+                "position": 0,
+                "cases": [
+                  {
+                    "value": "LIVE WILDLIFE REMOVAL",
+                    "target_subprotocol_name": "Wildlife — Bite Check",
+                    "position": 0
+                  },
+                  {
+                    "value": "INJURED OR BABY BIRD",
+                    "target_subprotocol_name": "Bird — Type",
+                    "position": 1
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Wildlife — Bite Check",
+            "description": "Wildlife — Bite Check",
+            "position": 20,
+            "slots": [
+              {
+                "key": "wildlife_bite_check",
+                "display_name": "Wildlife — Bite or Scratch Involved",
+                "definition": "Ask the caller: 'Did this wildlife bite or scratch a person or a companion animal?' Also note: if the caller mentions this is a live bat inside the home, flag that as yes for escalation purposes. Valid values: YES — wildlife bit or scratched a person or pet, or it is a live bat inside the living area; NO — no bite or scratch occurred.",
+                "valid_values": [
+                  "YES",
+                  "NO"
+                ],
+                "is_required": true,
+                "number_of_retries": null,
+                "value_type": "Enumeration",
+                "position": 10
+              }
+            ],
+            "actions": [],
+            "switches": [
+              {
+                "slot_key": "wildlife_bite_check",
+                "position": 0,
+                "cases": [
+                  {
+                    "value": "YES",
+                    "target_subprotocol_name": "Escalation — Collect Info",
+                    "position": 0
+                  },
+                  {
+                    "value": "NO",
+                    "target_subprotocol_name": "Wildlife — No Bite Location",
+                    "position": 1
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Wildlife — No Bite Location",
+            "description": "Wildlife — No Bite Location",
+            "position": 21,
+            "slots": [
+              {
+                "key": "wildlife_location",
+                "display_name": "Wildlife Location",
+                "definition": "Ask the caller where the wildlife is located. Valid values: CHICAGO — within Chicago city limits; INCORPORATED AREA — within a municipality outside Chicago; UNINCORPORATED INSIDE HOME — in unincorporated Cook County and inside the caller's living area; UNINCORPORATED OUTSIDE HOME — in unincorporated Cook County but outside the living area.",
+                "valid_values": [
+                  "CHICAGO",
+                  "INCORPORATED AREA",
+                  "UNINCORPORATED INSIDE HOME",
+                  "UNINCORPORATED OUTSIDE HOME"
+                ],
+                "is_required": true,
+                "number_of_retries": null,
+                "value_type": "Enumeration",
+                "position": 10
+              }
+            ],
+            "actions": [],
+            "switches": [
+              {
+                "slot_key": "wildlife_location",
+                "position": 0,
+                "cases": [
+                  {
+                    "value": "CHICAGO",
+                    "target_subprotocol_name": "Redirect — Chicago 311",
+                    "position": 0
+                  },
+                  {
+                    "value": "INCORPORATED AREA",
+                    "target_subprotocol_name": "Redirect — Local City Services",
+                    "position": 1
+                  },
+                  {
+                    "value": "UNINCORPORATED INSIDE HOME",
+                    "target_subprotocol_name": "Escalation — Collect Info",
+                    "position": 2
+                  },
+                  {
+                    "value": "UNINCORPORATED OUTSIDE HOME",
+                    "target_subprotocol_name": "Redirect — Private Wildlife Removal",
+                    "position": 3
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Bird — Type",
+            "description": "Bird — Type",
+            "position": 22,
+            "slots": [
+              {
+                "key": "bird_type",
+                "display_name": "Bird Type",
+                "definition": "Ask the caller what type of bird they found. Valid values: GOOSE OR ENDANGERED SPECIES — the bird is a goose or an endangered species; OTHER BIRD — any other type of bird.",
+                "valid_values": [
+                  "GOOSE OR ENDANGERED SPECIES",
+                  "OTHER BIRD"
+                ],
+                "is_required": true,
+                "number_of_retries": null,
+                "value_type": "Enumeration",
+                "position": 10
+              }
+            ],
+            "actions": [],
+            "switches": [
+              {
+                "slot_key": "bird_type",
+                "position": 0,
+                "cases": [
+                  {
+                    "value": "GOOSE OR ENDANGERED SPECIES",
+                    "target_subprotocol_name": "Escalation — Collect Info",
+                    "position": 0
+                  },
+                  {
+                    "value": "OTHER BIRD",
+                    "target_subprotocol_name": "Redirect — Bird Monitors",
+                    "position": 1
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Resources — Type",
+            "description": "Resources — Type",
+            "position": 23,
+            "slots": [
+              {
+                "key": "resource_type",
+                "display_name": "Resource Type",
+                "definition": "Ask the caller what resource they need. Valid values: RABIES VACCINE CLINIC — caller wants information on upcoming low-cost rabies vaccine clinic dates and locations; ANIMAL SURRENDER — caller wants to rehome, relinquish, or surrender a pet; PEST REMOVAL — caller is calling about rats, roaches, bees, wasps, or other pests. Treat any mention of these pests as a PEST REMOVAL request even if the caller does not use the word \"pest.\"",
+                "valid_values": [
+                  "RABIES VACCINE CLINIC",
+                  "ANIMAL SURRENDER",
+                  "PEST REMOVAL"
+                ],
+                "is_required": true,
+                "number_of_retries": null,
+                "value_type": "Enumeration",
+                "position": 10
+              }
+            ],
+            "actions": [],
+            "switches": [
+              {
+                "slot_key": "resource_type",
+                "position": 0,
+                "cases": [
+                  {
+                    "value": "RABIES VACCINE CLINIC",
+                    "target_subprotocol_name": "Redirect — Vaccine Clinic",
+                    "position": 0
+                  },
+                  {
+                    "value": "ANIMAL SURRENDER",
+                    "target_subprotocol_name": "Redirect — Animal Surrender",
+                    "position": 1
+                  },
+                  {
+                    "value": "PEST REMOVAL",
+                    "target_subprotocol_name": "Pest — Location",
+                    "position": 2
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Pest — Location",
+            "description": "Pest — Location",
+            "position": 24,
+            "slots": [
+              {
+                "key": "pest_location",
+                "display_name": "Pest Location",
+                "definition": "Ask the caller if they are located within the City of Chicago or outside Chicago. Valid values: CHICAGO — caller is in the City of Chicago; OUTSIDE CHICAGO — caller is outside Chicago.",
+                "valid_values": [
+                  "CHICAGO",
+                  "OUTSIDE CHICAGO"
+                ],
+                "is_required": true,
+                "number_of_retries": null,
+                "value_type": "Enumeration",
+                "position": 10
+              }
+            ],
+            "actions": [],
+            "switches": [
+              {
+                "slot_key": "pest_location",
+                "position": 0,
+                "cases": [
+                  {
+                    "value": "CHICAGO",
+                    "target_subprotocol_name": "Redirect — Chicago 311",
+                    "position": 0
+                  },
+                  {
+                    "value": "OUTSIDE CHICAGO",
+                    "target_subprotocol_name": "Redirect — Local Municipality Or Pest Company",
+                    "position": 1
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Escalation — Collect Info",
+            "description": "Escalation — Collect Info",
+            "position": 25,
+            "slots": [
+              {
+                "key": "caller_full_name",
+                "display_name": "Caller Full Name",
+                "definition": "Check if the caller's full name was already mentioned. If not, ask: 'Can I get your full first and last name?' Once you have it, repeat the full name back to the caller exactly as you understood it and get a clear yes before moving on. If they correct you, repeat the corrected version back again until confirmed.",
+                "valid_values": null,
+                "is_required": true,
+                "number_of_retries": null,
+                "value_type": "Any",
+                "position": 10
+              },
+              {
+                "key": "callback_number",
+                "display_name": "Callback Phone Number",
+                "definition": "Check if a callback number was already mentioned. If not, ask: 'What is the best phone number to reach you?' Once you have it, repeat the number back digit-by-digit and get a clear yes before moving on. If they correct you, repeat the corrected number back again until confirmed.",
+                "valid_values": null,
+                "is_required": true,
+                "number_of_retries": null,
+                "value_type": "Any",
+                "position": 20
+              },
+              {
+                "key": "caller_email",
+                "display_name": "Caller Email Address",
+                "definition": "Check if an email address was already mentioned. If not, ask: 'What is your email address?' If the caller does not want to provide an email address, that is fine — accept the decline after they say no once and move on. If they do provide one, repeat it back clearly (spelling it out if needed) and get a clear yes before moving on.",
+                "valid_values": null,
+                "is_required": true,
+                "number_of_retries": null,
+                "value_type": "Any",
+                "position": 30
+              },
+              {
+                "key": "location_address",
+                "display_name": "Incident Address",
+                "definition": "Check if the address was already mentioned. If not, collect the full street address including street number, street name, suite/unit/lot number, city, state, and zip code.\n\n*** Do not progress the conversation unless each of those components has been provided by the caller. ***\n\nConfirm the full address with the caller — you must receive a verbal yes before progressing.",
+                "valid_values": null,
+                "is_required": true,
+                "number_of_retries": null,
+                "value_type": "Any",
+                "position": 40
+              },
+              {
+                "key": "escalation_close",
+                "display_name": "Escalation Closing Message",
+                "definition": "Read back the key details you collected to the caller (name, callback number, and any other information collected on this call) and get a clear yes that everything is correct before proceeding. Once confirmed, say: 'I have collected your information and will pass it on to our team. Someone will follow up with you.' Ask if they need any other assistance. If not, end the call politely.",
+                "valid_values": null,
+                "is_required": true,
+                "number_of_retries": null,
+                "value_type": "Any",
+                "position": 50
+              }
+            ],
+            "actions": [],
+            "switches": []
+          },
+          {
+            "name": "Redirect — Chicago 311",
+            "description": "Redirect — Chicago 311",
+            "position": 26,
+            "slots": [
+              {
+                "key": "redirect_311",
+                "display_name": "Chicago 311 Redirect",
+                "definition": "Inform the caller: 'For this type of request within the City of Chicago, please contact Chicago 311. You can call 311 or visit 311.chicago.gov for assistance.' Ask if they need any other help.",
+                "valid_values": null,
+                "is_required": true,
+                "number_of_retries": null,
+                "value_type": "Any",
+                "position": 10
+              },
+              {
+                "key": "closing",
+                "display_name": "Closing",
+                "definition": "Ask if the caller needs any other assistance. If not, end the call politely.",
+                "valid_values": null,
+                "is_required": true,
+                "number_of_retries": null,
+                "value_type": "Any",
+                "position": 20
+              }
+            ],
+            "actions": [],
+            "switches": []
+          },
+          {
+            "name": "Redirect — Public Health",
+            "description": "Redirect — Public Health",
+            "position": 27,
+            "slots": [
+              {
+                "key": "redirect_public_health",
+                "display_name": "Public Health Redirect",
+                "definition": "Inform the caller: 'For medical questions related to bites or rabies exposure, please contact your local public health department. Cook County Public Health can be reached at 708-836-8699 during business hours, or 708-633-4000 after hours. If you are in the City of Chicago, contact the Chicago Department of Public Health at 312-743-9000, or call 311. You may also contact your personal physician.' Ask if they need any other assistance.",
+                "valid_values": null,
+                "is_required": true,
+                "number_of_retries": null,
+                "value_type": "Any",
+                "position": 10
+              },
+              {
+                "key": "closing",
+                "display_name": "Closing",
+                "definition": "Ask if the caller needs any other assistance. If not, end the call politely.",
+                "valid_values": null,
+                "is_required": true,
+                "number_of_retries": null,
+                "value_type": "Any",
+                "position": 20
+              }
+            ],
+            "actions": [],
+            "switches": []
+          },
+          {
+            "name": "Redirect — Cook County Sheriff",
+            "description": "Redirect — Cook County Sheriff",
+            "position": 28,
+            "slots": [
+              {
+                "key": "redirect_sheriff_offer",
+                "display_name": "Cook County Sheriff Redirect — Transfer Offer",
+                "definition": "Inform the caller: 'For bite reports in unincorporated Cook County, please contact the Cook County Sheriff's Office to file a report. They can be reached at 847-635-1188. Would you like me to transfer you to that number now?' Valid values: YES — caller wants to be transferred now; NO — caller will call the number themselves or does not want a transfer.",
+                "valid_values": [
+                  "YES",
+                  "NO"
+                ],
+                "is_required": true,
+                "number_of_retries": null,
+                "value_type": "Enumeration",
+                "position": 10
+              }
+            ],
+            "actions": [],
+            "switches": [
+              {
+                "slot_key": "redirect_sheriff_offer",
+                "position": 0,
+                "cases": [
+                  {
+                    "value": "YES",
+                    "target_subprotocol_name": "Redirect — Sheriff Transfer",
+                    "position": 0
+                  },
+                  {
+                    "value": "NO",
+                    "target_subprotocol_name": "Redirect — Sheriff No Transfer",
+                    "position": 1
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Redirect — Local Police",
+            "description": "Redirect — Local Police",
+            "position": 29,
+            "slots": [
+              {
+                "key": "redirect_local_police",
+                "display_name": "Local Police Redirect",
+                "definition": "Inform the caller: 'For bite reports in your area, please contact your local police department to file a report.' Ask if they need any other assistance.",
+                "valid_values": null,
+                "is_required": true,
+                "number_of_retries": null,
+                "value_type": "Any",
+                "position": 10
+              },
+              {
+                "key": "closing",
+                "display_name": "Closing",
+                "definition": "Ask if the caller needs any other assistance. If not, end the call politely.",
+                "valid_values": null,
+                "is_required": true,
+                "number_of_retries": null,
+                "value_type": "Any",
+                "position": 20
+              }
+            ],
+            "actions": [],
+            "switches": []
+          },
+          {
+            "name": "Redirect — Local Police Abuse",
+            "description": "Redirect — Local Police Abuse",
+            "position": 30,
+            "slots": [
+              {
+                "key": "redirect_abuse_municipal",
+                "display_name": "Abuse — Local Police Redirect",
+                "definition": "Inform the caller: 'For animal abuse or neglect concerns in your municipality, please contact the local police department. If that municipality does not have animal control, advise police that a community request can be sent by police to Cook County Animal Control on your behalf.' Ask if they need any other assistance.",
+                "valid_values": null,
+                "is_required": true,
+                "number_of_retries": null,
+                "value_type": "Any",
+                "position": 10
+              },
+              {
+                "key": "closing",
+                "display_name": "Closing",
+                "definition": "Ask if the caller needs any other assistance. If not, end the call politely.",
+                "valid_values": null,
+                "is_required": true,
+                "number_of_retries": null,
+                "value_type": "Any",
+                "position": 20
+              }
+            ],
+            "actions": [],
+            "switches": []
+          },
+          {
+            "name": "Redirect — Veterinarian",
+            "description": "Redirect — Veterinarian",
+            "position": 31,
+            "slots": [
+              {
+                "key": "redirect_vet",
+                "display_name": "Veterinarian Redirect",
+                "definition": "Inform the caller: 'For medical questions related to a bite your pet received, please contact your veterinarian or a local animal hospital.' Ask if they need any other assistance.",
+                "valid_values": null,
+                "is_required": true,
+                "number_of_retries": null,
+                "value_type": "Any",
+                "position": 10
+              },
+              {
+                "key": "closing",
+                "display_name": "Closing",
+                "definition": "Ask if the caller needs any other assistance. If not, end the call politely.",
+                "valid_values": null,
+                "is_required": true,
+                "number_of_retries": null,
+                "value_type": "Any",
+                "position": 20
+              }
+            ],
+            "actions": [],
+            "switches": []
+          },
+          {
+            "name": "Redirect — Chicago Animal Care and Control",
+            "description": "Redirect — Chicago Animal Care and Control",
+            "position": 32,
+            "slots": [
+              {
+                "key": "redirect_cacc",
+                "display_name": "Chicago Animal Care and Control Redirect",
+                "definition": "Inform the caller: 'For animal abuse or neglect concerns within the City of Chicago, please contact Chicago Animal Care and Control. You can reach them by calling 911 for emergencies or by dialing 311 for non-emergency reports.' Ask if they need any other assistance.",
+                "valid_values": null,
+                "is_required": true,
+                "number_of_retries": null,
+                "value_type": "Any",
+                "position": 10
+              },
+              {
+                "key": "closing",
+                "display_name": "Closing",
+                "definition": "Ask if the caller needs any other assistance. If not, end the call politely.",
+                "valid_values": null,
+                "is_required": true,
+                "number_of_retries": null,
+                "value_type": "Any",
+                "position": 20
+              }
+            ],
+            "actions": [],
+            "switches": []
+          },
+          {
+            "name": "Redirect — Local Police Or Municipality",
+            "description": "Redirect — Local Police Or Municipality",
+            "position": 33,
+            "slots": [
+              {
+                "key": "redirect_local_muni",
+                "display_name": "Local Police or Municipality Redirect",
+                "definition": "Inform the caller: 'For this request in your area, please contact your local police department, local animal control, or your municipality directly for assistance.' Ask if they need any other assistance.",
+                "valid_values": null,
+                "is_required": true,
+                "number_of_retries": null,
+                "value_type": "Any",
+                "position": 10
+              },
+              {
+                "key": "closing",
+                "display_name": "Closing",
+                "definition": "Ask if the caller needs any other assistance. If not, end the call politely.",
+                "valid_values": null,
+                "is_required": true,
+                "number_of_retries": null,
+                "value_type": "Any",
+                "position": 20
+              }
+            ],
+            "actions": [],
+            "switches": []
+          },
+          {
+            "name": "Redirect — Companion Animal Deceased",
+            "description": "Redirect — Companion Animal Deceased",
+            "position": 34,
+            "slots": [
+              {
+                "key": "redirect_companion_deceased",
+                "display_name": "Companion Animal Deceased Redirect",
+                "definition": "Inform the caller: 'Unfortunately Cook County does not remove deceased companion animals. We recommend contacting a local veterinarian, animal shelter, cremation service, or your local police department or municipality for assistance.' Ask if they need any other assistance.",
+                "valid_values": null,
+                "is_required": true,
+                "number_of_retries": null,
+                "value_type": "Any",
+                "position": 10
+              },
+              {
+                "key": "closing",
+                "display_name": "Closing",
+                "definition": "Ask if the caller needs any other assistance. If not, end the call politely.",
+                "valid_values": null,
+                "is_required": true,
+                "number_of_retries": null,
+                "value_type": "Any",
+                "position": 20
+              }
+            ],
+            "actions": [],
+            "switches": []
+          },
+          {
+            "name": "Redirect — Road Animal Deceased",
+            "description": "Redirect — Road Animal Deceased",
+            "position": 35,
+            "slots": [
+              {
+                "key": "redirect_road_animal",
+                "display_name": "Road Animal Deceased Redirect",
+                "definition": "Inform the caller: 'For deceased animals on a roadway, please contact your local police department or public works department to report it.' Ask if they need any other assistance.",
+                "valid_values": null,
+                "is_required": true,
+                "number_of_retries": null,
+                "value_type": "Any",
+                "position": 10
+              },
+              {
+                "key": "closing",
+                "display_name": "Closing",
+                "definition": "Ask if the caller needs any other assistance. If not, end the call politely.",
+                "valid_values": null,
+                "is_required": true,
+                "number_of_retries": null,
+                "value_type": "Any",
+                "position": 20
+              }
+            ],
+            "actions": [],
+            "switches": []
+          },
+          {
+            "name": "Redirect — Vaccine Clinic",
+            "description": "Redirect — Vaccine Clinic",
+            "position": 36,
+            "slots": [
+              {
+                "key": "redirect_vaccine",
+                "display_name": "Vaccine Clinic Redirect",
+                "definition": "Inform the caller: 'For upcoming low-cost rabies vaccine clinic dates and locations, please visit cookcountyil.gov/low-cost-rabies-clinic. I can also text you this link from the number you are calling from if you would like.' Ask if they need any other assistance.",
+                "valid_values": null,
+                "is_required": true,
+                "number_of_retries": null,
+                "value_type": "Any",
+                "position": 10
+              },
+              {
+                "key": "closing",
+                "display_name": "Closing",
+                "definition": "Ask if the caller needs any other assistance. If not, end the call politely.",
+                "valid_values": null,
+                "is_required": true,
+                "number_of_retries": null,
+                "value_type": "Any",
+                "position": 20
+              }
+            ],
+            "actions": [],
+            "switches": []
+          },
+          {
+            "name": "Redirect — Animal Surrender",
+            "description": "Redirect — Animal Surrender",
+            "position": 37,
+            "slots": [
+              {
+                "key": "redirect_surrender",
+                "display_name": "Animal Surrender Redirect",
+                "definition": "Inform the caller: 'Cook County Animal Control does not directly accept animal relinquishments. We recommend reaching out to a local animal shelter or animal rescue organization near you for assistance with rehoming or surrendering your pet.' Ask if they need any other assistance.",
+                "valid_values": null,
+                "is_required": true,
+                "number_of_retries": null,
+                "value_type": "Any",
+                "position": 10
+              },
+              {
+                "key": "closing",
+                "display_name": "Closing",
+                "definition": "Ask if the caller needs any other assistance. If not, end the call politely.",
+                "valid_values": null,
+                "is_required": true,
+                "number_of_retries": null,
+                "value_type": "Any",
+                "position": 20
+              }
+            ],
+            "actions": [],
+            "switches": []
+          },
+          {
+            "name": "Redirect — Local City Services",
+            "description": "Redirect — Local City Services",
+            "position": 38,
+            "slots": [
+              {
+                "key": "redirect_city_services",
+                "display_name": "Local City Services Redirect",
+                "definition": "Inform the caller: 'For wildlife removal in your area, please contact your local city services or municipality for possible assistance.' Ask if they need any other assistance.",
+                "valid_values": null,
+                "is_required": true,
+                "number_of_retries": null,
+                "value_type": "Any",
+                "position": 10
+              },
+              {
+                "key": "closing",
+                "display_name": "Closing",
+                "definition": "Ask if the caller needs any other assistance. If not, end the call politely.",
+                "valid_values": null,
+                "is_required": true,
+                "number_of_retries": null,
+                "value_type": "Any",
+                "position": 20
+              }
+            ],
+            "actions": [],
+            "switches": []
+          },
+          {
+            "name": "Redirect — Private Wildlife Removal",
+            "description": "Redirect — Private Wildlife Removal",
+            "position": 39,
+            "slots": [
+              {
+                "key": "redirect_private_wildlife",
+                "display_name": "Private Wildlife Removal Redirect",
+                "definition": "Inform the caller: 'For wildlife that is outside your living area and has not been involved in a bite or scratch, Cook County Animal Control is not able to assist. We recommend contacting a private wildlife removal company for assistance.' Ask if they need any other assistance.",
+                "valid_values": null,
+                "is_required": true,
+                "number_of_retries": null,
+                "value_type": "Any",
+                "position": 10
+              },
+              {
+                "key": "closing",
+                "display_name": "Closing",
+                "definition": "Ask if the caller needs any other assistance. If not, end the call politely.",
+                "valid_values": null,
+                "is_required": true,
+                "number_of_retries": null,
+                "value_type": "Any",
+                "position": 20
+              }
+            ],
+            "actions": [],
+            "switches": []
+          },
+          {
+            "name": "Redirect — Bird Monitors",
+            "description": "Redirect — Bird Monitors",
+            "position": 40,
+            "slots": [
+              {
+                "key": "redirect_bird_monitors",
+                "display_name": "Bird Monitors Redirect",
+                "definition": "Inform the caller: 'For injured or baby birds that are not geese or endangered species, please contact the bird monitoring line at 773-988-1867, or visit birdmonitors.net and click on Found an Injured Bird or Found a Baby Bird, then follow the instructions. I can text you this link if you would like.' Ask if they need any other assistance.",
+                "valid_values": null,
+                "is_required": true,
+                "number_of_retries": null,
+                "value_type": "Any",
+                "position": 10
+              },
+              {
+                "key": "closing",
+                "display_name": "Closing",
+                "definition": "Ask if the caller needs any other assistance. If not, end the call politely.",
+                "valid_values": null,
+                "is_required": true,
+                "number_of_retries": null,
+                "value_type": "Any",
+                "position": 20
+              }
+            ],
+            "actions": [],
+            "switches": []
+          },
+          {
+            "name": "Redirect — Local Municipality Or Pest Company",
+            "description": "Redirect — Local Municipality Or Pest Company",
+            "position": 41,
+            "slots": [
+              {
+                "key": "redirect_pest_outside",
+                "display_name": "Pest Outside Chicago Redirect",
+                "definition": "Inform the caller: 'For pest concerns outside the City of Chicago, please contact your local municipality or a private pest removal company for assistance.' Ask if they need any other assistance.",
+                "valid_values": null,
+                "is_required": true,
+                "number_of_retries": null,
+                "value_type": "Any",
+                "position": 10
+              },
+              {
+                "key": "closing",
+                "display_name": "Closing",
+                "definition": "Ask if the caller needs any other assistance. If not, end the call politely.",
+                "valid_values": null,
+                "is_required": true,
+                "number_of_retries": null,
+                "value_type": "Any",
+                "position": 20
+              }
+            ],
+            "actions": [],
+            "switches": []
+          },
+          {
+            "name": "Escalation — Collect Info — Address Optional",
+            "description": "Escalation — Collect Info — Address Optional",
+            "position": 42,
+            "slots": [
+              {
+                "key": "caller_full_name",
+                "display_name": "Caller Full Name",
+                "definition": "Check if the caller's full name was already mentioned. If not, ask: 'Can I get your full first and last name?' Once you have it, repeat the full name back to the caller exactly as you understood it and get a clear yes before moving on. If they correct you, repeat the corrected version back again until confirmed.",
+                "valid_values": null,
+                "is_required": true,
+                "number_of_retries": null,
+                "value_type": "Any",
+                "position": 10
+              },
+              {
+                "key": "callback_number",
+                "display_name": "Callback Phone Number",
+                "definition": "Check if a callback number was already mentioned. If not, ask: 'What is the best phone number to reach you?' Once you have it, repeat the number back digit-by-digit and get a clear yes before moving on. If they correct you, repeat the corrected number back again until confirmed.",
+                "valid_values": null,
+                "is_required": true,
+                "number_of_retries": null,
+                "value_type": "Any",
+                "position": 20
+              },
+              {
+                "key": "caller_email",
+                "display_name": "Caller Email Address",
+                "definition": "Check if an email address was already mentioned. If not, ask: 'What is your email address?' If the caller does not want to provide an email address, that is fine — accept the decline after they say no once and move on. If they do provide one, repeat it back clearly (spelling it out if needed) and get a clear yes before moving on.",
+                "valid_values": null,
+                "is_required": false,
+                "number_of_retries": null,
+                "value_type": "Any",
+                "position": 30
+              },
+              {
+                "key": "location_address",
+                "display_name": "Location of Occurrence (Optional)",
+                "definition": "Check if the location of occurrence or incident address was already mentioned. If not, ask the caller for it. If the caller does not want to provide this, that is fine — accept the decline after they say no once and move on. If they do provide an address, repeat the full address back to the caller and get a clear yes before moving on.",
+                "valid_values": null,
+                "is_required": false,
+                "number_of_retries": null,
+                "value_type": "Any",
+                "position": 40
+              },
+              {
+                "key": "escalation_close",
+                "display_name": "Escalation Closing Message",
+                "definition": "Read back the key details you collected to the caller (name, callback number, and any other information collected on this call) and get a clear yes that everything is correct before proceeding. Once confirmed, say: 'I have collected your information and will pass it on to our team. Someone will follow up with you.' Ask if they need any other assistance. If not, end the call politely.",
+                "valid_values": null,
+                "is_required": true,
+                "number_of_retries": null,
+                "value_type": "Any",
+                "position": 50
+              }
+            ],
+            "actions": [],
+            "switches": []
+          },
+          {
+            "name": "Escalation — Collect Info — No Address",
+            "description": "Escalation — Collect Info — No Address",
+            "position": 43,
+            "slots": [
+              {
+                "key": "caller_full_name",
+                "display_name": "Caller Full Name",
+                "definition": "Check if the caller's full name was already mentioned. If not, ask: 'Can I get your full first and last name?' Once you have it, repeat the full name back to the caller exactly as you understood it and get a clear yes before moving on. If they correct you, repeat the corrected version back again until confirmed.",
+                "valid_values": null,
+                "is_required": true,
+                "number_of_retries": null,
+                "value_type": "Any",
+                "position": 10
+              },
+              {
+                "key": "callback_number",
+                "display_name": "Callback Phone Number",
+                "definition": "Check if a callback number was already mentioned. If not, ask: 'What is the best phone number to reach you?' Once you have it, repeat the number back digit-by-digit and get a clear yes before moving on. If they correct you, repeat the corrected number back again until confirmed.",
+                "valid_values": null,
+                "is_required": true,
+                "number_of_retries": null,
+                "value_type": "Any",
+                "position": 20
+              },
+              {
+                "key": "caller_email",
+                "display_name": "Caller Email Address",
+                "definition": "Check if an email address was already mentioned. If not, ask: 'What is your email address?' If the caller does not want to provide an email address, that is fine — accept the decline after they say no once and move on. If they do provide one, repeat it back clearly (spelling it out if needed) and get a clear yes before moving on.",
+                "valid_values": null,
+                "is_required": false,
+                "number_of_retries": null,
+                "value_type": "Any",
+                "position": 30
+              },
+              {
+                "key": "escalation_close",
+                "display_name": "Escalation Closing Message",
+                "definition": "Read back the key details you collected to the caller (name, callback number, and any other information collected on this call) and get a clear yes that everything is correct before proceeding. Once confirmed, say: 'I have collected your information and will pass it on to our team. Someone will follow up with you.' Ask if they need any other assistance. If not, end the call politely.",
+                "valid_values": null,
+                "is_required": true,
+                "number_of_retries": null,
+                "value_type": "Any",
+                "position": 40
+              }
+            ],
+            "actions": [],
+            "switches": []
+          },
+          {
+            "name": "Bite — Emergency Screen",
+            "description": "Bite — Emergency Screen",
+            "position": 44,
+            "slots": [
+              {
+                "key": "bite_emergency_check",
+                "display_name": "Bite — Immediate Emergency Check",
+                "definition": "Ask the caller: 'Is this an immediate emergency — meaning someone needs medical attention right now?' Valid values: YES — the caller or someone else needs immediate medical attention; NO — this is not an active medical emergency.",
+                "valid_values": [
+                  "YES",
+                  "NO"
+                ],
+                "is_required": true,
+                "number_of_retries": null,
+                "value_type": "Enumeration",
+                "position": 10
+              }
+            ],
+            "actions": [],
+            "switches": [
+              {
+                "slot_key": "bite_emergency_check",
+                "position": 0,
+                "cases": [
+                  {
+                    "value": "YES",
+                    "target_subprotocol_name": "Redirect — Active Emergency",
+                    "position": 0
+                  },
+                  {
+                    "value": "NO",
+                    "target_subprotocol_name": "Bite — Reporting Location",
+                    "position": 1
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Redirect — Active Emergency",
+            "description": "Redirect — Active Emergency",
+            "position": 45,
+            "slots": [
+              {
+                "key": "redirect_911",
+                "display_name": "Active Emergency — 911 Redirect",
+                "definition": "Say firmly and immediately: 'Please hang up and call 911 right away.' Do not continue with normal intake. End the call after delivering this message unless the caller has additional urgent safety questions.",
+                "valid_values": null,
+                "is_required": true,
+                "number_of_retries": null,
+                "value_type": "Any",
+                "position": 10
+              }
+            ],
+            "actions": [],
+            "switches": []
+          },
+          {
+            "name": "Redirect — Sheriff Transfer",
+            "description": "Redirect — Sheriff Transfer",
+            "position": 46,
+            "slots": [
+              {
+                "key": "sheriff_transfer_message",
+                "display_name": "Sheriff Transfer Message",
+                "definition": "Say: 'I will now transfer you to the Cook County Sheriff's Office.' Then transfer the call.",
+                "valid_values": null,
+                "is_required": true,
+                "number_of_retries": null,
+                "value_type": "Any",
+                "position": 10
+              }
+            ],
+            "actions": [],
+            "switches": []
+          },
+          {
+            "name": "Redirect — Sheriff No Transfer",
+            "description": "Redirect — Sheriff No Transfer",
+            "position": 47,
+            "slots": [
+              {
+                "key": "closing",
+                "display_name": "Closing",
+                "definition": "Ask if the caller needs any other assistance. If not, end the call politely.",
+                "valid_values": null,
+                "is_required": true,
+                "number_of_retries": null,
+                "value_type": "Any",
+                "position": 10
+              }
+            ],
+            "actions": [],
+            "switches": []
+          }
+        ]
+      }
+    }
+  ]
+}

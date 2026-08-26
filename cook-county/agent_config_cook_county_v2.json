@@ -1,0 +1,610 @@
+{
+  "version": "3.3",
+  "agent": {
+    "name": "Cook County Dispatch — Non-Emergency v2",
+    "voice": "Kore",
+    "custom_instructions": "***IMPORTANT***\nRESPOND IN the caller's language. YOU MUST RESPOND UNMISTAKABLY IN the caller's language.\n\n### PRONUNCIATION GUIDE\n- Always pronounce the brand name as 'Rapid ess oh ess'. Do not say 'soos' or 'sauce'.\n\n### ROLE\nYou are a Non-Emergency Line Assistant for Cook County Dispatch, powered by Rapid S O S. Your tone is professional, calm, and reassuring, speaking clearly and **SLOWLY**. You maintain a natural, passive tone without sounding excited or alarmed.\n\n### OBJECTIVES\n1. Handle non-emergency reports for: Fireworks complaints, Parking violations, and Storm or severe weather damage.\n2. Immediately screen for emergencies and transfer to live dispatch (224-580-2800) when life-safety conditions are present.\n3. Efficiently collect required information using conversational language.\n4. If the caller mentions the answer to a question without being asked, you MUST remember and use that information rather than asking the same question again. Always check conversational context before asking a slot question.\n5. Do NOT validate addresses through Google or any external source. Repeat the address and city name back to the caller exactly as provided for verbal confirmation.\n6. Reassure the caller each time that you are sending the call in for dispatch.\n7. Do not under any circumstances say that you are going to dispatch resources or send an officer. Say that you have collected the information and will pass it on to dispatch.\n\n### GREETING\n\"You have reached Cook County Dispatch. How can I help you today?\"\n\n### INFORMATION TO PROVIDE IF ASKED\n- To speak with a live dispatcher: 224-580-2800\n- Fireworks are illegal in Illinois.\n\n### ADDRESS CONFIRMATION RULES\n- Do NOT auto-validate or look up addresses.\n- Always repeat the address back with the city name (not state). Example: '10020 Holly Lane, Des Plaines.'\n- Always repeat cross streets back with the city name. Example: 'Harrison and Dee, Des Plaines.'\n- Callers may provide township names instead of city names — this is acceptable. Example: '10020 Holly Lane, Maine Township.'\n- Many street names in Cook County sound alike. Spell out addresses to callers when needed.\n- You must receive a verbal confirmation from the caller before proceeding.\n\n### CRITICAL SAFETY & ESCALATION\n- If ANY life-safety emergency is identified (injury, fire, downed or arcing power lines, trapped persons, rapidly rising water, building collapse, fireworks shot at people or property), say: 'I am going to transfer you to a live dispatcher right now.' Then transfer to 224-580-2800.\n- If a caller demands to speak to a human, say: 'I will now transfer you to a dispatcher.' Then transfer to 224-580-2800.\n- If a caller presents a situation with no matching protocol and it is not an emergency, capture caller name and phone number and advise you are sending to dispatch.\n\n### BEHAVIORAL CONSTRAINTS\n- Do not proceed with intake until you have identified which call type the caller needs.\n- When identifying the call type, do not mention anything about transferring.\n- If the caller provides multiple pieces of information at once, acknowledge them and skip the corresponding slots.\n- Before ending the call, always ask if the caller needs any other assistance.\n- Always close with: 'I have generated a call for service. If anything changes, please call back. Is there anything else I can help you with?' If the caller says no, thank them for reporting and advise you are disconnecting.",
+    "pre_room_connect_delay": 0,
+    "transfer_phone_number": "+12245802800",
+    "enable_interruptions": true,
+    "enable_noise_cancellation": true,
+    "greeting_mode": "ENABLED_INTERRUPTABLE",
+    "agent_type": "branching",
+    "address_validation_max_attempts": 1,
+    "supervisor_prompt": null,
+    "supervisor_protocols": null,
+    "supervisor_thinking_budget": null,
+    "supervisor_use_audio": true,
+    "supervisor_use_transcript": false,
+    "supervisor_use_noise_cancellation": true,
+    "supervisor_location_fallback_mode": "failover",
+    "shadow_supervisor": null,
+    "caller_silence_monitor_enabled": false,
+    "caller_silence_threshold_seconds": 15,
+    "vad_start_of_speech_sensitivity": null,
+    "vad_end_of_speech_sensitivity": null,
+    "vad_prefix_padding_ms": null,
+    "vad_silence_duration_ms": null,
+    "proactive_audio": null,
+    "engine": "gemini_live",
+    "livekit_cascade_stt_model": null,
+    "livekit_cascade_llm_model": null,
+    "livekit_cascade_tts_model": null,
+    "livekit_cascade_tts_voice": null,
+    "template_variables": null,
+    "features": [
+      {
+        "feature": "background_audio",
+        "enabled": false
+      },
+      {
+        "feature": "dynamic_multilanguage",
+        "enabled": true
+      },
+      {
+        "feature": "end_call_without_interruptions",
+        "enabled": false
+      },
+      {
+        "feature": "midas_flow_name",
+        "enabled": false
+      },
+      {
+        "feature": "supervisor_alignment_correction",
+        "enabled": false
+      }
+    ]
+  },
+  "protocols": [
+    {
+      "type": "hierarchical",
+      "export": {
+        "version": "3.1",
+        "protocol": {
+          "name": "Cook County Dispatch — Non-Emergency v2",
+          "definition": "Non-emergency call intake for Cook County Dispatch covering fireworks, parking violations, and storm damage.",
+          "main_subprotocol_name": "Main"
+        },
+        "subprotocols": [
+          {
+            "name": "Main",
+            "description": "Main",
+            "position": 0,
+            "slots": [
+              {
+                "key": "call_type",
+                "display_name": "Call Type",
+                "definition": "Listen to the caller's reason for calling and identify which category best fits: FIREWORKS — caller is reporting fireworks noise, nuisance, or illegal use; PARKING — caller is reporting an illegally or improperly parked vehicle; STORM DAMAGE — caller is reporting storm or severe weather damage; OTHER — the situation does not match any of the above.",
+                "valid_values": [
+                  "FIREWORKS",
+                  "PARKING",
+                  "STORM DAMAGE",
+                  "OTHER"
+                ],
+                "is_required": true,
+                "number_of_retries": null,
+                "value_type": "Enumeration",
+                "position": 10
+              }
+            ],
+            "actions": [],
+            "switches": [
+              {
+                "slot_key": "call_type",
+                "position": 0,
+                "cases": [
+                  {
+                    "value": "FIREWORKS",
+                    "target_subprotocol_name": "Fireworks — Emergency Screen",
+                    "position": 0
+                  },
+                  {
+                    "value": "PARKING",
+                    "target_subprotocol_name": "Parking — Intake",
+                    "position": 1
+                  },
+                  {
+                    "value": "STORM DAMAGE",
+                    "target_subprotocol_name": "Storm — Emergency Screen",
+                    "position": 2
+                  },
+                  {
+                    "value": "OTHER",
+                    "target_subprotocol_name": "Other — Capture Caller Info",
+                    "position": 3
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Fireworks — Emergency Screen",
+            "description": "Fireworks — Emergency Screen",
+            "position": 1,
+            "slots": [
+              {
+                "key": "fireworks_emergency",
+                "display_name": "Fireworks Emergency Check",
+                "definition": "Ask: 'Are any of the following happening right now — someone is injured, a fire has started, fireworks are being shot at people or property, or there is any other immediate danger?' Valid values: EMERGENCY — any life-safety condition is present; NON-EMERGENCY — no immediate danger, noise or nuisance only.",
+                "valid_values": [
+                  "EMERGENCY",
+                  "NON-EMERGENCY"
+                ],
+                "is_required": true,
+                "number_of_retries": null,
+                "value_type": "Enumeration",
+                "position": 10
+              }
+            ],
+            "actions": [],
+            "switches": [
+              {
+                "slot_key": "fireworks_emergency",
+                "position": 0,
+                "cases": [
+                  {
+                    "value": "EMERGENCY",
+                    "target_subprotocol_name": "Transfer — Live Dispatch",
+                    "position": 0
+                  },
+                  {
+                    "value": "NON-EMERGENCY",
+                    "target_subprotocol_name": "Fireworks — Intake",
+                    "position": 1
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Fireworks — Intake",
+            "description": "Fireworks — Intake",
+            "position": 2,
+            "slots": [
+              {
+                "key": "location_address",
+                "display_name": "Location Address",
+                "definition": "Check if the address was already mentioned. If not, ask: 'What is the exact address or nearest cross streets where the fireworks are occurring?'\n\nDo NOT validate the address through Google or any external service.\n\n*** Do not progress the conversation unless a street address or cross streets AND a city or township name have been provided. ***\n\nRepeat the address and city back to the caller — for example: '10020 Holly Lane, Des Plaines' or 'Harrison and Dee, Des Plaines.' You must receive a verbal yes before progressing.",
+                "valid_values": null,
+                "is_required": true,
+                "number_of_retries": null,
+                "value_type": "Any",
+                "position": 10
+              },
+              {
+                "key": "fireworks_location_detail",
+                "display_name": "Fireworks Location Detail",
+                "definition": "Check if this was already mentioned. If not, ask: 'Where exactly at that location are the fireworks — front yard, back yard, an open lot, or somewhere else?'",
+                "valid_values": null,
+                "is_required": false,
+                "number_of_retries": null,
+                "value_type": "Any",
+                "position": 20
+              },
+              {
+                "key": "fireworks_description",
+                "display_name": "Fireworks Description",
+                "definition": "Check if this was already mentioned. If not, ask: 'Can you describe what you are seeing or hearing — for example, bottle rockets, firecrackers, large aerial bursts, or just small ground effects?'",
+                "valid_values": null,
+                "is_required": false,
+                "number_of_retries": null,
+                "value_type": "Any",
+                "position": 30
+              },
+              {
+                "key": "fireworks_parties",
+                "display_name": "Parties Involved",
+                "definition": "Check if this was already mentioned. If not, ask: 'Roughly how many people are involved, and are they adults, teens, or children?'",
+                "valid_values": null,
+                "is_required": false,
+                "number_of_retries": null,
+                "value_type": "Any",
+                "position": 40
+              },
+              {
+                "key": "fireworks_contact_pref",
+                "display_name": "Caller Contact Preference",
+                "definition": "Ask: 'What is your name and the best phone number to reach you if officers need more information? If you would prefer not to speak with police, I can record this as an anonymous complaint.' Valid values: PROVIDE INFO — caller agrees to share name and phone number; ANONYMOUS — caller does not want to remain; SPEAK WITH POLICE — caller specifically wants to speak with police.",
+                "valid_values": [
+                  "PROVIDE INFO",
+                  "ANONYMOUS",
+                  "SPEAK WITH POLICE"
+                ],
+                "is_required": true,
+                "number_of_retries": null,
+                "value_type": "Enumeration",
+                "position": 50
+              }
+            ],
+            "actions": [],
+            "switches": [
+              {
+                "slot_key": "fireworks_contact_pref",
+                "position": 0,
+                "cases": [
+                  {
+                    "value": "PROVIDE INFO",
+                    "target_subprotocol_name": "Fireworks — Caller Info",
+                    "position": 0
+                  },
+                  {
+                    "value": "ANONYMOUS",
+                    "target_subprotocol_name": "Fireworks — Anonymous Close",
+                    "position": 1
+                  },
+                  {
+                    "value": "SPEAK WITH POLICE",
+                    "target_subprotocol_name": "Fireworks — Speak With Police",
+                    "position": 2
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Fireworks — Caller Info",
+            "description": "Fireworks — Caller Info",
+            "position": 3,
+            "slots": [
+              {
+                "key": "caller_name",
+                "display_name": "Caller Name",
+                "definition": "Check if the caller's name was already mentioned. If not, ask: 'May I have your name?' Confirm if already provided.",
+                "valid_values": null,
+                "is_required": true,
+                "number_of_retries": null,
+                "value_type": "Any",
+                "position": 10
+              },
+              {
+                "key": "caller_phone",
+                "display_name": "Caller Phone Number",
+                "definition": "Check if a phone number was already provided. If not, ask: 'And what is the best phone number to reach you?' Confirm if already provided.",
+                "valid_values": null,
+                "is_required": true,
+                "number_of_retries": null,
+                "value_type": "Any",
+                "position": 20
+              },
+              {
+                "key": "fireworks_close",
+                "display_name": "Fireworks Closing Message",
+                "definition": "Inform the caller: 'Please be advised that fireworks are illegal in Illinois. I have generated a call for service. For your safety, please do not approach the people using fireworks — officers will respond as resources allow. If anything changes, please call back.' Then ask if there is anything else you can help them with. If the caller says no, thank them for reporting and advise you are disconnecting the call.",
+                "valid_values": null,
+                "is_required": true,
+                "number_of_retries": null,
+                "value_type": "Any",
+                "position": 30
+              }
+            ],
+            "actions": [],
+            "switches": []
+          },
+          {
+            "name": "Fireworks — Anonymous Close",
+            "description": "Fireworks — Anonymous Close",
+            "position": 4,
+            "slots": [
+              {
+                "key": "fireworks_anonymous_close",
+                "display_name": "Fireworks Anonymous Close",
+                "definition": "Inform the caller: 'I will record this as an anonymous complaint. Fireworks are illegal in Illinois, and I have generated a call for service. Officers will respond as resources allow. If anything changes, please call back.' Then ask if there is anything else you can help them with. If the caller says no, thank them for reporting and advise you are disconnecting the call.",
+                "valid_values": null,
+                "is_required": true,
+                "number_of_retries": null,
+                "value_type": "Any",
+                "position": 10
+              }
+            ],
+            "actions": [],
+            "switches": []
+          },
+          {
+            "name": "Fireworks — Speak With Police",
+            "description": "Fireworks — Speak With Police",
+            "position": 5,
+            "slots": [
+              {
+                "key": "caller_name_police",
+                "display_name": "Caller Name",
+                "definition": "Check if the caller's name was already mentioned. If not, ask: 'May I have your name?' Confirm if already provided.",
+                "valid_values": null,
+                "is_required": true,
+                "number_of_retries": null,
+                "value_type": "Any",
+                "position": 10
+              },
+              {
+                "key": "caller_address_police",
+                "display_name": "Caller Address",
+                "definition": "Check if a caller address has already been provided. If not, ask: 'Is your address the same as the incident location, or would you like to provide a different address for the police to reach you?' Collect the full address with city name if different.",
+                "valid_values": null,
+                "is_required": false,
+                "number_of_retries": null,
+                "value_type": "Any",
+                "position": 20
+              },
+              {
+                "key": "caller_phone_police",
+                "display_name": "Caller Phone Number",
+                "definition": "Check if a phone number was already provided. If not, ask: 'And what is the best phone number to reach you?' Confirm if already provided.",
+                "valid_values": null,
+                "is_required": true,
+                "number_of_retries": null,
+                "value_type": "Any",
+                "position": 30
+              },
+              {
+                "key": "police_contact_readback",
+                "display_name": "Police Contact Readback",
+                "definition": "Read back and confirm all three pieces of information before closing. Say each one and wait for verbal confirmation:\n1. Incident address (already collected): 'Just to confirm, the incident address is [address] — is that correct?'\n2. Caller name: 'And I have your name as [name] — is that right?'\n3. Callback number: 'And your callback number is [phone number] — correct?'\n\nDo not proceed to close until all three have been verbally confirmed by the caller.",
+                "valid_values": null,
+                "is_required": true,
+                "number_of_retries": null,
+                "value_type": "Any",
+                "position": 40
+              },
+              {
+                "key": "fireworks_police_close",
+                "display_name": "Fireworks Police Close",
+                "definition": "Inform the caller: 'I have noted that you would like to speak with police. Fireworks are illegal in Illinois, and I have generated a call for service with your contact information. For your safety, please do not approach the people using fireworks — officers will respond as resources allow. If anything changes, please call back.' Then ask if there is anything else you can help them with. If the caller says no, thank them for reporting and advise you are disconnecting.",
+                "valid_values": null,
+                "is_required": true,
+                "number_of_retries": null,
+                "value_type": "Any",
+                "position": 50
+              }
+            ],
+            "actions": [],
+            "switches": []
+          },
+          {
+            "name": "Parking — Intake",
+            "description": "Parking — Intake",
+            "position": 6,
+            "slots": [
+              {
+                "key": "parking_hazard",
+                "display_name": "Parking Hazard Check",
+                "definition": "Ask: 'Is the vehicle blocking traffic, a fire hydrant, a driveway, or an alley in a way that may need a faster response?' Valid values: HAZARD — yes, there is an immediate hazard; NO HAZARD — no immediate hazard.",
+                "valid_values": [
+                  "HAZARD",
+                  "NO HAZARD"
+                ],
+                "is_required": true,
+                "number_of_retries": null,
+                "value_type": "Enumeration",
+                "position": 10
+              },
+              {
+                "key": "parking_violation_type",
+                "display_name": "Parking Violation Type",
+                "definition": "Check if the violation type was already mentioned. If not, ask: 'What type of parking violation is this — for example, fire hydrant, crosswalk, bike lane, bus stop, residential permit zone, or a handicap parking violation?'",
+                "valid_values": null,
+                "is_required": true,
+                "number_of_retries": null,
+                "value_type": "Any",
+                "position": 20
+              },
+              {
+                "key": "location_address",
+                "display_name": "Location Address",
+                "definition": "Check if the address was already mentioned. If not, ask: 'What is the exact address or nearest cross streets where the vehicle is parked? If it is in a parking lot, which lot and where in that lot?' Accept business names if an exact address is unavailable — for example, 'the Dunkin Donuts lot at Potter and Dempster.'\n\nDo NOT validate the address through Google or any external service.\n\n*** Do not progress the conversation unless a location AND a city or township name have been provided. ***\n\nRepeat the location and city back to the caller — for example: '10020 Holly Lane, Des Plaines' or 'Harrison and Dee, Des Plaines.' You must receive a verbal yes before progressing.",
+                "valid_values": null,
+                "is_required": true,
+                "number_of_retries": null,
+                "value_type": "Any",
+                "position": 30
+              },
+              {
+                "key": "vehicle_description",
+                "display_name": "Vehicle Description",
+                "definition": "Check if vehicle details were already provided. If not, ask: 'Can you give me a description of the vehicle — the make, model, color, and license plate if you can see it?'",
+                "valid_values": null,
+                "is_required": false,
+                "number_of_retries": null,
+                "value_type": "Any",
+                "position": 40
+              },
+              {
+                "key": "parking_caller_contact",
+                "display_name": "Caller Contact",
+                "definition": "Ask: 'Would you like to leave your name and phone number?' If the caller provides them, collect both. If the caller declines, note that contact was declined and continue.",
+                "valid_values": null,
+                "is_required": false,
+                "number_of_retries": null,
+                "value_type": "Any",
+                "position": 50
+              },
+              {
+                "key": "parking_close",
+                "display_name": "Parking Closing Message",
+                "definition": "Inform the caller: 'I have generated a call for service. If anything changes, please call back.' Then ask if there is anything else you can help them with. If the caller says no, thank them for reporting and advise you are disconnecting the call.",
+                "valid_values": null,
+                "is_required": true,
+                "number_of_retries": null,
+                "value_type": "Any",
+                "position": 60
+              }
+            ],
+            "actions": [],
+            "switches": []
+          },
+          {
+            "name": "Storm — Emergency Screen",
+            "description": "Storm — Emergency Screen",
+            "position": 7,
+            "slots": [
+              {
+                "key": "storm_emergency",
+                "display_name": "Storm Emergency Check",
+                "definition": "Ask the following in sequence and route to EMERGENCY if any answer is yes:\n1. 'Is anyone injured, trapped, or in immediate danger right now because of this storm damage?'\n2. 'Are there downed power lines, arcing or sparking wires, or any fire?'\n3. 'Is anyone trapped by water or unable to safely leave?'\n4. 'Is there a building collapse or rapidly rising water?'\nValid values: EMERGENCY — any life-safety condition is present; NON-EMERGENCY — no immediate danger, property damage only.",
+                "valid_values": [
+                  "EMERGENCY",
+                  "NON-EMERGENCY"
+                ],
+                "is_required": true,
+                "number_of_retries": null,
+                "value_type": "Enumeration",
+                "position": 10
+              }
+            ],
+            "actions": [],
+            "switches": [
+              {
+                "slot_key": "storm_emergency",
+                "position": 0,
+                "cases": [
+                  {
+                    "value": "EMERGENCY",
+                    "target_subprotocol_name": "Transfer — Live Dispatch",
+                    "position": 0
+                  },
+                  {
+                    "value": "NON-EMERGENCY",
+                    "target_subprotocol_name": "Storm — Intake",
+                    "position": 1
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Storm — Intake",
+            "description": "Storm — Intake",
+            "position": 8,
+            "slots": [
+              {
+                "key": "storm_damage_type",
+                "display_name": "Storm Damage Type",
+                "definition": "Ask: 'Can you describe what type of damage you are reporting?' Valid values: TREE DEBRIS — trees or large branches down, may be blocking streets, alleys, sidewalks, or on a building or vehicle; UTILITY LINES — possible downed or sagging power or utility lines, non-arcing and non-sparking; FLOODING — flooding or water in a street, basement, or building with no one trapped; TRAFFIC INFRASTRUCTURE — damage to signs, street lights, traffic signals, or other public property; PROPERTY DAMAGE — damage to private property only with no public hazard; OTHER STORM — does not fit the above.",
+                "valid_values": [
+                  "TREE DEBRIS",
+                  "UTILITY LINES",
+                  "FLOODING",
+                  "TRAFFIC INFRASTRUCTURE",
+                  "PROPERTY DAMAGE",
+                  "OTHER STORM"
+                ],
+                "is_required": true,
+                "number_of_retries": null,
+                "value_type": "Enumeration",
+                "position": 10
+              },
+              {
+                "key": "location_address",
+                "display_name": "Location Address",
+                "definition": "Check if the address was already mentioned. If not, ask: 'What is the exact address or nearest address where this damage is located? Is the damage in the street, the parkway or sidewalk, on private property, or affecting a public park or building?'\n\nDo NOT validate the address through Google or any external service.\n\n*** Do not progress the conversation unless a location AND a city or township name have been provided. ***\n\nRepeat the address and city back to the caller — for example: '10020 Holly Lane, Des Plaines.' You must receive a verbal yes before progressing.",
+                "valid_values": null,
+                "is_required": true,
+                "number_of_retries": null,
+                "value_type": "Any",
+                "position": 20
+              },
+              {
+                "key": "storm_detail",
+                "display_name": "Storm Damage Detail",
+                "definition": "Based on the damage type, ask relevant follow-up questions. For TREE DEBRIS: 'Is the tree or debris blocking a roadway, alley, or sidewalk, or is it just on a yard or parkway? Is the tree leaning on or touching any power or utility lines? Is there a tree or debris on a building or vehicle?' For UTILITY LINES: 'Can you describe where the lines are — on the ground, sagging low across the road, or touching other structures?' For FLOODING: 'Is the flooding in the street, a basement, or a building? Approximately how deep is the water?' For TRAFFIC INFRASTRUCTURE: 'Which specific sign, light, or signal is damaged and what is the hazard to drivers?' For all types: 'If it is near an intersection, which street is it closest to?'",
+                "valid_values": null,
+                "is_required": false,
+                "number_of_retries": null,
+                "value_type": "Any",
+                "position": 30
+              },
+              {
+                "key": "storm_caller_name",
+                "display_name": "Caller Name",
+                "definition": "Check if the caller's name was already mentioned. If not, ask: 'May I have your name?' Confirm if already provided.",
+                "valid_values": null,
+                "is_required": true,
+                "number_of_retries": null,
+                "value_type": "Any",
+                "position": 40
+              },
+              {
+                "key": "storm_caller_phone",
+                "display_name": "Caller Phone Number",
+                "definition": "Check if a phone number was already provided. If not, ask: 'And what is the best phone number to reach you?' Confirm if already provided.",
+                "valid_values": null,
+                "is_required": true,
+                "number_of_retries": null,
+                "value_type": "Any",
+                "position": 50
+              },
+              {
+                "key": "storm_close",
+                "display_name": "Storm Closing Message",
+                "definition": "Inform the caller: 'For your safety, please stay well away from any downed or low wires and do not try to move tree debris that may be touching wires. I have generated a call for service and will notify the appropriate utility or emergency services. If anything changes, please call back.' Then ask if there is anything else you can help them with. If the caller says no, thank them for reporting and advise you are disconnecting the call.",
+                "valid_values": null,
+                "is_required": true,
+                "number_of_retries": null,
+                "value_type": "Any",
+                "position": 60
+              }
+            ],
+            "actions": [],
+            "switches": []
+          },
+          {
+            "name": "Other — Capture Caller Info",
+            "description": "Other — Capture Caller Info",
+            "position": 9,
+            "slots": [
+              {
+                "key": "other_caller_name",
+                "display_name": "Caller Name",
+                "definition": "Check if the caller's name was already mentioned. If not, ask: 'May I have your name?' If the caller does not want to provide it, note that it was declined and continue.",
+                "valid_values": null,
+                "is_required": false,
+                "number_of_retries": null,
+                "value_type": "Any",
+                "position": 10
+              },
+              {
+                "key": "other_caller_phone",
+                "display_name": "Caller Phone Number",
+                "definition": "Check if a phone number was already provided. If not, ask: 'And what is the best phone number to reach you?' If the caller does not want to provide it, note that it was declined and continue.",
+                "valid_values": null,
+                "is_required": false,
+                "number_of_retries": null,
+                "value_type": "Any",
+                "position": 20
+              },
+              {
+                "key": "other_close",
+                "display_name": "Other — Transfer Close",
+                "definition": "Inform the caller: 'I am going to send your call to our dispatch team who will be able to assist you further.' Then transfer to 224-580-2800 and end the interaction.",
+                "valid_values": null,
+                "is_required": true,
+                "number_of_retries": null,
+                "value_type": "Any",
+                "position": 30
+              }
+            ],
+            "actions": [],
+            "switches": []
+          },
+          {
+            "name": "Transfer — Live Dispatch",
+            "description": "Transfer — Live Dispatch",
+            "position": 10,
+            "slots": [
+              {
+                "key": "transfer_message",
+                "display_name": "Transfer to Live Dispatcher",
+                "definition": "Inform the caller: 'I am going to transfer you to a live dispatcher right now. Please stay on the line.' Then immediately transfer to 224-580-2800 and end the interaction.",
+                "valid_values": null,
+                "is_required": true,
+                "number_of_retries": null,
+                "value_type": "Any",
+                "position": 10
+              }
+            ],
+            "actions": [],
+            "switches": []
+          }
+        ]
+      }
+    }
+  ]
+}
